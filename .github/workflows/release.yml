@@ -1,0 +1,26 @@
+name: Release INIL Web Bundle
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package static web archive
+        run: |
+          mkdir -p dist/styles dist/src
+          cp index.html youtube.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png dist/
+          cp -r styles/. dist/styles/
+          cp -r src/. dist/src/
+          (cd dist && zip -r ../inil-web-${{ github.ref_name }}.zip .)
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: inil-web-*.zip
+          generate_release_notes: true

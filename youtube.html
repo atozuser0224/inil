@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>INIL YouTube Proxy</title>
+<style>
+  html,body{margin:0;height:100%;background:#09090B;overflow:hidden}
+  iframe{border:0;width:100%;height:100%;display:block}
+  #ytMount{position:absolute;inset:0}
+  .msg{position:absolute;inset:0;display:grid;place-items:center;color:#A49684;z-index:2;
+       font:400 12px/1.6 system-ui,sans-serif;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<div id="ytMount"></div>
+<div class="msg" id="msg">플레이어를 불러오는 중…</div>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var videoId = (p.get('v') || '').replace(/[^A-Za-z0-9_-]/g, '');
+  var msg = document.getElementById('msg');
+  var player = null;
+  var timer = 0;
+
+  function post(o) {
+    try { parent.postMessage(o, '*'); } catch (e) {}
+  }
+
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    if (msg) msg.textContent = '영상 주소를 읽을 수 없습니다.';
+    post({ vinilError: 'bad-id' });
+    return;
+  }
+
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player('ytMount', {
+      videoId: videoId,
+      host: 'https://www.youtube.com',
+      playerVars: {
+        playsinline: 1,
+        rel: 0,
+        modestbranding: 1,
+        iv_load_policy: 3,
+        fs: 0,
+        disablekb: 1,
+        origin: location.origin,
+        enablejsapi: 1
+      },
+      events: {
+        onReady: function (e) {
+          if (msg) msg.remove();
+          var d = 0;
+          try { d = e.target.getDuration() || 0; } catch (err) {}
+          var t = '';
+          try { t = (e.target.getVideoData() || {}).title || ''; } catch (err) {}
+          post({ vinilReady: true, title: t, duration: d });
+          timer = setInterval(function () {
+            try {
+              post({ vinilTime: e.target.getCurrentTime() || 0, duration: e.target.getDuration() || 0 });
+            } catch (err) {}
+          }, 500);
+        },
+        onStateChange: function (e) { post({ vinilState: e.data }); },
+        onError: function (e) { post({ vinilError: String(e.data) }); }
+      }
+    });
+  };
+
+  var tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.async = true;
+  tag.onerror = function () {
+    if (msg) msg.textContent = '플레이어를 불러오지 못했습니다.';
+    post({ vinilError: 'api' });
+  };
+  document.head.appendChild(tag);
+
+  window.addEventListener('message', function (e) {
+    if (e.source !== parent) return;
+    var d = e.data;
+    if (!d || typeof d !== 'object' || !d.vinilCommand) return;
+    if (!player) return;
+    try {
+      if (d.vinilCommand === 'play') player.playVideo();
+      else if (d.vinilCommand === 'pause') player.pauseVideo();
+      else if (d.vinilCommand === 'seek' && player.seekTo) player.seekTo((d.args && d.args[0]) || 0, true);
+      else if (d.vinilCommand === 'rate' && player.setPlaybackRate) player.setPlaybackRate((d.args && d.args[0]) || 1);
+      else if (d.vinilCommand === 'volume' && player.setVolume) player.setVolume((d.args && d.args[0]) ?? 100);
+    } catch (err) {}
+  });
+
+  window.addEventListener('beforeunload', function () { clearInterval(timer); });
+})();
+</script>
+</body>
+</html>
