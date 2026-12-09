@@ -1,13 +1,13 @@
 /* ============================================================
-   INIL — VINIL Heritage + Retro Top-Loading CD Player Studio
+   INIL — Hyper-Realistic Analog Vinyl Turntable Studio
    ============================================================ */
 
 :root {
   --bg: #0E0C0B;
   --bg-2: #171310;
   --surface: #221B15;
-  --wood: #3B2A1D;
-  --wood-hi: #5C4330;
+  --wood: #3B291C;
+  --wood-hi: #5E432F;
   --paper: #F2E8D8;
   --paper-2: #DFD0B8;
   --brass: #C8A46B;
@@ -55,14 +55,14 @@ svg { display: block; }
 .room {
   position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
   background:
-    radial-gradient(120% 70% at 50% -14%, rgba(200, 164, 107, .10), transparent 58%),
+    radial-gradient(120% 70% at 50% -14%, rgba(200, 164, 107, .11), transparent 58%),
     radial-gradient(90% 70% at 88% 112%, rgba(196, 70, 45, .07), transparent 62%),
     linear-gradient(178deg, #15110F 0%, #0E0C0B 44%, #0A0908 100%);
 }
 .room__lamp {
   position: absolute; left: 50%; top: -32vh; width: min(120vw, 1100px); height: 70vh;
   transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(200, 164, 107, .15), transparent 72%);
+  background: radial-gradient(closest-side, rgba(200, 164, 107, .16), transparent 72%);
 }
 .room__grain {
   position: absolute; inset: 0;
@@ -134,28 +134,30 @@ svg { display: block; }
 .onboarding__sub { color: var(--text-dim); word-break: keep-all; }
 .onboarding__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
 .onboarding__stage { display: grid; place-items: center; }
-.cd-demo {
-  position: relative; width: min(52vmin, 420px); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #EBEEF1 0%, #B4BDC5 44%, #737C86 100%);
-  box-shadow: 0 36px 72px -24px rgba(6, 5, 4, .92), inset 0 1px 0 rgba(255, 255, 255, .75);
-  animation: spin 12s linear infinite;
+.onboarding__disc {
+  width: min(54vmin, 440px); aspect-ratio: 1; border-radius: 50%; position: relative;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .055) 0 .7px, transparent .7px 2.4px),
+    radial-gradient(circle at 42% 34%, #1A1618 0%, #0C0B0C 58%, #08080A 100%);
+  box-shadow: 0 38px 74px -24px rgba(6, 5, 4, .95), inset 0 1px 0 rgba(242, 232, 216, .08);
+  animation: spin 16s linear infinite;
 }
-.cd-demo__prism {
-  position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(from 20deg, rgba(103, 232, 249, .34), rgba(253, 224, 71, .32) 85deg, rgba(251, 113, 133, .30) 165deg, rgba(110, 231, 183, .34) 245deg, rgba(103, 232, 249, .34) 360deg);
-  mix-blend-mode: screen;
+.onboarding__disc::before {
+  content: "INIL"; position: absolute; inset: 33%; border-radius: 50%;
+  display: grid; place-items: center; font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(13px, 1.8vmin, 18px); letter-spacing: .34em; text-indent: .34em; color: #201811;
+  background: radial-gradient(circle at 38% 30%, #F5EDE0, #D9C8AC 70%, #BBA88A);
 }
-.cd-demo__ring { position: absolute; inset: 35%; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); background: rgba(235, 240, 245, .28); }
-.cd-demo__spindle { position: absolute; inset: 43%; border-radius: 50%; background: var(--bg); border: 2px solid rgba(200, 164, 107, .45); }
 
 /* ---------- S2 Deck ---------- */
 .screen--deck {
-  --deck-size: min(max(290px, 54vmin), 84vw, 560px);
+  --platter: min(max(270px, 51vmin), 78vw, 510px);
+  --label: max(180px, 38%);
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%; padding: calc(env(safe-area-inset-top) + 6px) clamp(16px, 3.2vw, 40px) 0;
 }
 .screen--deck.is-immersive {
-  --deck-size: min(max(310px, 76vmin), 90vw, 760px);
+  --platter: min(max(300px, 74vmin), 88vw, 700px);
   grid-template-rows: minmax(0, 1fr); padding: 0;
 }
 
@@ -167,235 +169,286 @@ svg { display: block; }
 .topbar__actions { margin-left: auto; display: flex; gap: 10px; align-items: center; }
 
 .deck-main { display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); gap: clamp(16px, 2.5vw, 38px); min-height: 0; align-items: stretch; }
-.stage { position: relative; display: grid; place-items: center; min-height: 0; min-width: 0; padding: 8px 0; }
+.stage { position: relative; display: grid; place-items: center; min-height: 0; min-width: 0; padding: 8px 0; overflow: visible; }
 
-/* ---------- Retro Top-Loading CD Player Chassis ---------- */
-.cd-deck-chassis {
-  position: relative; width: var(--deck-size); height: var(--deck-size);
-  border-radius: 16px;
-  padding: 5.5%;
-  background: linear-gradient(155deg, #252220 0%, #171513 55%, #110F0E 100%);
-  border: 1px solid rgba(242, 232, 216, .10);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .10),
-    0 34px 64px -18px rgba(4, 3, 3, .95);
-  display: grid; place-items: center;
-}
-.cd-deck-chassis__wood-l,
-.cd-deck-chassis__wood-r {
-  position: absolute; top: 8px; bottom: 8px; width: 10px; border-radius: 4px;
-  background: linear-gradient(180deg, var(--wood-hi), var(--wood) 55%, #241911);
-  box-shadow: inset 0 1px 0 rgba(242, 232, 216, .16);
-}
-.cd-deck-chassis__wood-l { left: -6px; }
-.cd-deck-chassis__wood-r { right: -6px; }
-
-/* Recessed Circular Disc Well */
-.cd-well {
-  position: relative; width: 100%; height: 100%; border-radius: 50%;
-  padding: 3.2%;
-  background: radial-gradient(circle at 50% 44%, #1C1A19 0%, #100F0E 65%, #090808 100%);
-  box-shadow:
-    inset 0 8px 20px rgba(0, 0, 0, .92),
-    inset 0 -2px 6px rgba(255, 255, 255, .07),
-    0 1px 0 rgba(255, 255, 255, .08);
-}
-
-.tray-mat {
-  position: absolute; inset: 4%; border-radius: 50%; pointer-events: none;
-  background: repeating-radial-gradient(circle, rgba(255, 255, 255, .025) 0 2px, transparent 2px 7px);
-}
-
-/* Optical Laser Pickup Sled inside Tray Well */
-.laser-bay {
-  position: absolute; right: 13%; bottom: 13%; width: 32%; height: 20px;
-  transform: rotate(-42deg); transform-origin: right center;
-  z-index: 1; pointer-events: none;
-  display: flex; align-items: center;
-}
-.laser-rail {
-  width: 100%; height: 3px; border-radius: 2px;
-  background: linear-gradient(180deg, #52565B, #25282C);
-}
-.laser-carriage {
-  position: absolute; left: 10%; width: 22px; height: 14px; border-radius: 3px;
-  background: linear-gradient(180deg, #4B4F55, #23262A);
-  border: 1px solid rgba(255, 255, 255, .14);
-  display: grid; place-items: center;
-  transition: left 360ms linear;
-}
-.laser-lens {
-  width: 7px; height: 7px; border-radius: 50%; background: #141618;
-  display: grid; place-items: center;
-}
-.laser-beam {
-  width: 3px; height: 3px; border-radius: 50%; background: #4B1D16; transition: background 200ms ease;
-}
-.cd-deck-chassis.is-playing .laser-beam { background: #FF4F33; }
-
-/* Physical Compact Disc */
-.cd-disc {
-  position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
-  z-index: 3; will-change: transform;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, .75);
-}
-.cd-disc__substrate {
-  position: absolute; inset: 0; border-radius: 50%; z-index: 2;
-  background: radial-gradient(circle at 38% 32%, #EBEEF1 0%, #B8C0C8 46%, #7D8690 100%);
-}
-.cd-disc__art {
-  position: absolute; inset: 12%; border-radius: 50%; z-index: 3;
-  background-size: cover; background-position: center;
-  opacity: .94;
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, .4);
-}
-
-/* Live Video / Audio Embed inside CD (tucked behind disc substrate unless active) */
-.cd-disc__media {
-  position: absolute; inset: 12%; border-radius: 50%; overflow: hidden; z-index: 1;
-  opacity: 0; pointer-events: none; transition: opacity 260ms ease; background: #0B0A0A;
-}
-.cd-deck-chassis.is-video-visible .cd-disc__media { z-index: 4; opacity: 1; }
-.cd-deck-chassis.is-interactive .cd-disc__media { z-index: 4; opacity: 1; pointer-events: auto; }
-body[data-route="add"] .cd-disc__media,
-body[data-route="shelf"] .cd-disc__media,
-body[data-route="about"] .cd-disc__media { visibility: hidden; z-index: -1; }
-
-.cd-disc__media #ytMount,
-.cd-disc__media .embed-mount { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.cd-disc__media iframe {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
-}
-.cd-disc__media #ytMount iframe,
-.cd-disc__media #ytFrame,
-.cd-disc__media #vmMount iframe {
-  left: -38.9% !important; width: 177.8% !important; height: 100% !important;
-}
-.cd-disc__media .embed-mount--spotify {
-  display: grid; place-items: center; background: rgba(14, 12, 11, .94); padding: 0 9%;
-}
-.cd-disc__media .embed-mount--spotify iframe {
-  position: relative !important; left: 0 !important; width: 100% !important; height: 152px !important; border-radius: 8px;
-}
-.cd-disc__media .embed-mount--apple {
-  position: relative !important; left: 0 !important; width: 100% !important; height: 100% !important;
-}
-
-.cd-disc__grooves {
-  position: absolute; inset: 0; border-radius: 50%; z-index: 5; pointer-events: none;
-  background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .07) 0 1px, transparent 1px 2.8px);
-  opacity: .55; mix-blend-mode: overlay;
-}
-.cd-disc__prism {
-  position: absolute; inset: 0; border-radius: 50%; z-index: 6; pointer-events: none;
+/* ---------- Walnut & Brushed Aluminum Turntable Plinth ---------- */
+.turntable-plinth {
+  position: relative;
+  padding: clamp(18px, 2.8vmin, 30px) clamp(32px, 5.2vmin, 56px) clamp(18px, 2.8vmin, 30px) clamp(20px, 3vmin, 32px);
+  border-radius: 12px;
   background:
-    conic-gradient(from 10deg,
-      rgba(94, 234, 212, .30) 0deg, rgba(56, 189, 248, .32) 48deg,
-      rgba(253, 224, 71, .28) 102deg, rgba(251, 113, 133, .28) 152deg,
-      rgba(255, 255, 255, .05) 186deg, rgba(94, 234, 212, .28) 225deg,
-      rgba(56, 189, 248, .30) 275deg, rgba(253, 224, 71, .26) 324deg, rgba(94, 234, 212, .30) 360deg),
-    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .28), transparent 55%);
-  mix-blend-mode: screen; opacity: .74;
+    repeating-linear-gradient(92deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 7px),
+    linear-gradient(160deg, #2B241F 0%, #1C1714 48%, #13100E 100%);
+  border: 1px solid rgba(242, 232, 216, .11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 235, .12),
+    inset 0 -8px 20px rgba(6, 5, 4, .75),
+    0 34px 66px -18px rgba(4, 3, 3, .95);
 }
-.cd-deck-chassis.is-video-visible .cd-disc__prism { opacity: .34; }
+/* Walnut base bevel under plinth */
+.turntable-plinth::before {
+  content: ""; position: absolute; left: 8px; right: 8px; bottom: -10px; height: 10px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, var(--wood-hi), var(--wood) 60%, #241810);
+  box-shadow: 0 14px 26px rgba(4, 3, 3, .85);
+}
+.is-immersive .turntable-plinth {
+  background: transparent; border-color: transparent; box-shadow: none; padding: 0;
+}
+.is-immersive .turntable-plinth::before,
+.is-immersive .plinth-adapter,
+.is-immersive .strobe-tower,
+.is-immersive .plinth-switch { display: none; }
 
-.cd-disc__ring-text { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
-.cd-disc__ring-text text {
-  fill: rgba(20, 20, 22, .56);
-  font-family: var(--font-mono); font-size: 4.3px; font-weight: 700; letter-spacing: 1.4px;
+/* Corner 45-RPM Brass Adapter Puck */
+.plinth-adapter {
+  position: absolute; left: 16px; top: 16px; width: 26px; height: 26px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #E2C591, var(--brass) 58%, #6D5632);
+  border: 1px solid rgba(6, 5, 4, .65);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, .65);
+}
+.plinth-adapter::after {
+  content: ""; position: absolute; inset: 36%; border-radius: 50%; background: #171310;
 }
 
-.cd-disc__rim {
-  position: absolute; inset: 0; border-radius: 50%; z-index: 8; pointer-events: none;
-  border: 3px solid rgba(255, 255, 255, .28);
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, .42), inset 0 -3px 6px rgba(0, 0, 0, .45);
+/* Strobe Target Illuminator Tower */
+.strobe-tower {
+  position: absolute; left: 16px; bottom: 52px; width: 14px; height: 22px; border-radius: 4px;
+  background: linear-gradient(180deg, #3C3834, #1C1A18);
+  border: 1px solid rgba(255, 255, 255, .12);
+  display: grid; place-items: center;
+}
+.strobe-tower__lens {
+  width: 6px; height: 6px; border-radius: 50%; background: #3D1A14; transition: background 200ms ease;
+}
+.turntable-plinth.is-playing .strobe-tower__lens { background: #FF4F30; }
+
+/* Tactile Start/Stop Hardware Switch */
+.plinth-switch {
+  position: absolute; left: 14px; bottom: 16px; width: 32px; height: 22px; border-radius: 4px;
+  background: linear-gradient(180deg, #433E39, #24211E);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .7);
+  display: grid; place-items: center;
+}
+.plinth-switch:active { transform: translateY(1px); }
+.plinth-switch__cap {
+  width: 14px; height: 3px; border-radius: 2px; background: var(--text-dim); transition: background 200ms;
+}
+.turntable-plinth.is-playing .plinth-switch__cap { background: var(--red); }
+
+.stage__inner { position: relative; width: var(--platter); height: var(--platter); flex: 0 0 auto; }
+
+/* ---------- Heavy Die-Cast Platter + Strobe Rim Dots ---------- */
+.platter {
+  position: relative; width: var(--platter); height: var(--platter); border-radius: 50%;
+  background: radial-gradient(circle at 50% 44%, #2B2825 0%, #171513 68%, #0E0C0B 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .09),
+    inset 0 -10px 24px rgba(4, 3, 3, .85),
+    0 24px 46px -14px rgba(4, 3, 3, .95);
+}
+.platter__strobe {
+  position: absolute; inset: -1.8%; border-radius: 50%; pointer-events: none;
+  border: 3px dotted rgba(210, 178, 122, .48);
+  will-change: transform;
 }
 
-.cd-disc__clamp-ring {
-  position: absolute; inset: 35%; border-radius: 50%; z-index: 9; pointer-events: none;
-  border: 2px solid rgba(255, 255, 255, .5);
+/* ---------- Pressed 12-inch Vinyl LP Disc ---------- */
+.disc {
+  position: absolute; inset: 2.5%; border-radius: 50%; overflow: hidden; cursor: grab;
+  background:
+    radial-gradient(circle at 44% 36%, #1D191B 0%, #0E0D0E 48%, #08080A 100%);
+  box-shadow: inset 0 1px 0 rgba(242, 232, 216, .12), inset 0 -4px 26px rgba(4, 3, 3, .88);
+  will-change: transform;
+}
+.disc:active { cursor: grabbing; }
+/* Track bands (wider dark lands separating songs on LP) */
+.disc__bands {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle,
-    transparent 0 46%, rgba(226, 232, 238, .32) 47% 72%, rgba(255, 255, 255, .56) 73% 77%, rgba(180, 190, 200, .25) 78% 100%);
+    transparent 0 42%,
+    rgba(0, 0, 0, .82) 42% 43.2%,
+    transparent 43.2% 60%,
+    rgba(0, 0, 0, .82) 60% 61.2%,
+    transparent 61.2% 78%,
+    rgba(0, 0, 0, .82) 78% 79.2%,
+    transparent 79.2% 96%,
+    rgba(255, 255, 255, .04) 96% 100%);
+}
+/* Fine microgrooves */
+.disc__grooves {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .055) 0 .7px, transparent .7px 2.3px),
+    repeating-radial-gradient(circle at 50% 50%, rgba(4, 3, 3, .85) 0 1.4px, rgba(255, 255, 255, .02) 1.4px 4.2px);
+}
+/* Run-out deadwax ring around label */
+.disc__deadwax {
+  position: absolute; inset: 31%; border-radius: 50%; pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, .08);
+  background: radial-gradient(circle, transparent 0 65%, rgba(255, 255, 255, .028) 66% 100%);
 }
 
-.cd-disc__empty {
-  position: absolute; inset: 0; z-index: 10; display: grid; place-items: center;
-  background: radial-gradient(circle, #221D19 0%, #13100E 100%);
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: .2em; color: var(--text-dim);
+/* Anisotropic Dual-Angle Specular Light Reflection */
+.sheen {
+  position: absolute; inset: 2.5%; border-radius: 50%; pointer-events: none; z-index: 2;
+  background: conic-gradient(from -15deg,
+    transparent 0deg,
+    rgba(242, 232, 216, .14) 22deg,
+    transparent 58deg,
+    transparent 168deg,
+    rgba(242, 232, 216, .11) 196deg,
+    transparent 236deg,
+    transparent 360deg);
+  mix-blend-mode: screen; opacity: .9;
 }
-.cd-deck-chassis:not(.is-empty) .cd-disc__empty { display: none; }
 
-/* Stationary 3-Ball Spindle Chuck */
-.cd-spindle {
-  position: absolute; top: 50%; left: 50%; width: 17%; height: 17%;
-  transform: translate(-50%, -50%); border-radius: 50%; z-index: 11; pointer-events: none;
-  background: radial-gradient(circle at 36% 30%, #ECEFF2 0%, #AEB6BF 50%, #5B636B 88%, #2B2F34 100%);
-  border: 1px solid rgba(255, 255, 255, .45);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .75);
+/* ---------- Center Printed Paper Label / Live Circular Video ---------- */
+.label {
+  position: absolute; top: 50%; left: 50%; width: var(--label); height: var(--label);
+  transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; z-index: 4;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgba(6, 5, 4, .9),
+    0 0 0 6px rgba(10, 10, 11, .95),
+    0 0 0 7px rgba(200, 164, 107, .32),
+    0 12px 26px rgba(4, 3, 3, .78);
 }
-.cd-spindle__ring { position: absolute; inset: 18%; border-radius: 50%; border: 1px solid rgba(15, 16, 18, .45); }
-.cd-spindle__ball {
-  position: absolute; width: 11%; height: 11%; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #FFFFFF, #9AA2AA);
+.label__paper {
+  position: absolute; inset: 0; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle at 42% 32%, #F5EDE0, var(--paper-2) 64%, #C8B698 100%);
 }
-.cd-spindle__ball.b1 { top: 14%; left: 44.5%; }
-.cd-spindle__ball.b2 { bottom: 22%; left: 19%; }
-.cd-spindle__ball.b3 { bottom: 22%; right: 19%; }
-.cd-spindle__cap { position: absolute; inset: 35%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3A3D42, #151618); }
+.label__player {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; z-index: 1;
+  background: #0B0A0A; opacity: 0; pointer-events: none; transition: opacity 280ms var(--ease-out);
+}
+.label.is-ready.is-video-mode .label__player { z-index: 4; opacity: 1; }
+.label.is-interactive .label__player { z-index: 5; opacity: 1; pointer-events: auto; }
+body[data-route="add"] .label__player,
+body[data-route="shelf"] .label__player,
+body[data-route="about"] .label__player { visibility: hidden; z-index: -1; }
 
-.cd-hit { position: absolute; inset: 0; border-radius: 50%; z-index: 12; background: transparent; cursor: grab; }
-.cd-hit:active { cursor: grabbing; }
-.cd-deck-chassis.is-interactive .cd-hit { display: none; }
+.label__player #ytMount,
+.label__player .embed-mount { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.label__player iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+.label__player #ytMount iframe,
+.label__player #ytFrame,
+.label__player #vmMount iframe { left: -38.9% !important; width: 177.8% !important; height: 100% !important; }
+.label__player .embed-mount--spotify { display: grid; place-items: center; background: rgba(14, 12, 11, .94); padding: 0 8%; }
+.label__player .embed-mount--spotify iframe { position: relative; left: 0; width: 100%; height: 152px; border-radius: 8px; }
 
-/* Hinged Top-Loading Magnetic Stabilizer Clamp Arm */
-.clamp-arm {
-  position: absolute; top: 6%; right: 6%; width: 0; height: 0; z-index: 14;
-  cursor: pointer; touch-action: none;
+.label__cover {
+  position: absolute; inset: 0; z-index: 3; overflow: hidden; border-radius: 50%;
+  opacity: 1; transition: opacity 280ms var(--ease-out); pointer-events: none;
+  will-change: transform;
 }
-.clamp-arm__pivot {
-  position: absolute; left: 0; top: 0; width: calc(var(--deck-size) * .095); height: calc(var(--deck-size) * .095);
-  transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #DFC392, var(--brass) 45%, #5D492A 88%);
-  box-shadow: 0 8px 14px rgba(0, 0, 0, .65);
+.label.is-ready.is-video-mode .label__cover { opacity: 0; }
+.label.is-fallback .label__cover { opacity: 1; }
+.label__cover .cover__art { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.label__cover__ring {
+  position: absolute; inset: 7%; border-radius: 50%; border: 1px solid rgba(242, 232, 216, .28);
 }
-.clamp-arm__bridge {
+.label__cover__inner {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 12% 14% 15%; text-align: center; gap: 3px;
+  background: linear-gradient(to top, rgba(10, 9, 8, .88) 0%, rgba(10, 9, 8, .48) 42%, transparent 72%);
+}
+.label__cover__title { font-size: 11px; font-weight: 600; line-height: 1.25; color: var(--paper); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.label__cover__note { font-size: 9px; color: rgba(242, 232, 216, .75); }
+.label:not(.is-fallback) .label__cover__note { display: none; }
+
+.label__empty {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-items: center;
+  background: radial-gradient(circle, #2A2119 0%, #16110D 100%);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; color: var(--brass-dim);
+}
+.label:not(.is-empty) .label__empty { display: none; }
+
+/* Machined Center Spindle Pin */
+.label__spindle {
+  position: absolute; top: 50%; left: 50%; width: 12px; height: 12px;
+  transform: translate(-50%, -50%); border-radius: 50%; z-index: 8; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #F2DEC0, var(--brass) 55%, #5C4727);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .9);
+}
+.label__ring {
+  position: absolute; inset: 0; border-radius: 50%; z-index: 7; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(242, 232, 216, .22), inset 0 -2px 12px rgba(6, 5, 4, .45);
+}
+.label__hit { position: absolute; inset: 0; z-index: 6; border-radius: 50%; background: transparent; cursor: pointer; }
+.label.is-interactive .label__hit { display: none; }
+
+/* ---------- Articulated S-Shaped Gimbal Tonearm ---------- */
+.armrest {
+  position: absolute; top: 44%; right: -6.5%; width: 14px; height: 18px; border-radius: 3px;
+  background: linear-gradient(180deg, #4B433A, #25201B);
+  border: 1px solid rgba(255, 255, 255, .14);
+  z-index: 6; pointer-events: none;
+}
+.tonearm {
+  position: absolute; top: 5.5%; right: -12%; width: 0; height: 0; z-index: 9;
+  touch-action: none; cursor: grab; outline-offset: 6px;
+}
+.tonearm.is-dragging { cursor: grabbing; }
+.tonearm__base {
   position: absolute; left: 0; top: 0;
-  width: calc(var(--deck-size) * .026); height: calc(var(--deck-size) * .622);
+  width: calc(var(--platter) * .15); height: calc(var(--platter) * .15);
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle at 35% 26%, #E2C693 0%, var(--brass) 40%, #6D5532 76%, #2F2416 100%);
+  box-shadow: 0 12px 20px rgba(4, 3, 3, .7), inset 0 1px 0 rgba(242, 232, 216, .48);
+}
+.tonearm__dial {
+  position: absolute; inset: 22%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #3B342C, #191613);
+  border: 1px dashed rgba(200, 164, 107, .45);
+}
+.tonearm__arm {
+  position: absolute; left: 0; top: 0;
+  width: calc(var(--platter) * .16); height: calc(var(--platter) * .52);
+  --arm-rot: 11deg;
+  --arm-lift: 1;
   transform-origin: 50% 0;
-  transform: translateX(-50%) rotate(4deg);
-  transition: transform 440ms var(--ease-out);
-  pointer-events: none;
+  transform: translateX(-50%) rotate(var(--arm-rot)) scale(var(--arm-lift));
+  transition: transform 500ms var(--ease-out);
+  will-change: transform;
 }
-.clamp-arm.is-locked .clamp-arm__bridge {
-  transform: translateX(-50%) rotate(45deg);
-}
-.clamp-arm__bar {
-  position: absolute; inset: 0; border-radius: 4px;
-  background: linear-gradient(90deg, #3D362D 0%, #D3BE98 42%, #7D6A4A 75%, #2D261F 100%);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, .55);
-}
-.clamp-arm__puck {
-  position: absolute; bottom: calc(var(--deck-size) * -.048); left: 50%;
-  width: calc(var(--deck-size) * .11); height: calc(var(--deck-size) * .11);
-  transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(circle at 36% 30%, #44403C, #191715 72%);
-  border: 2px solid rgba(200, 164, 107, .55);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, .75);
-}
+.tonearm.is-cueing .tonearm__arm { --arm-lift: 1.035; }
+.tonearm:not(.is-on) .tonearm__arm { transition-duration: 320ms; transition-timing-function: var(--ease-lift); }
+.tonearm.is-dragging .tonearm__arm { transition: none; }
+.tonearm__svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 10px rgba(4, 3, 3, .6)); }
 
-/* Deck LED Readout */
-.deck-led {
-  position: absolute; left: 16px; bottom: 14px; z-index: 14;
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 8px; border-radius: 4px;
-  background: rgba(10, 9, 8, .85); border: 1px solid rgba(242, 232, 216, .10);
-  font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .12em; color: var(--text-dim);
+.tonearm__counter {
+  position: absolute; top: -6%; left: 50%;
+  width: calc(var(--platter) * .088); height: calc(var(--platter) * .088);
+  transform: translate(-50%, -22%); border-radius: 50%;
+  background: linear-gradient(155deg, #AD956B, #52432A 62%, #292114);
+  box-shadow: 0 8px 14px rgba(4, 3, 3, .65), inset 0 1px 0 rgba(242, 232, 216, .3);
 }
-.deck-led__dot { width: 5px; height: 5px; border-radius: 50%; background: #4E4337; }
-.cd-deck-chassis.is-playing .deck-led { color: var(--paper); }
-.cd-deck-chassis.is-playing .deck-led__dot { background: var(--red); }
+.tonearm__headshell {
+  position: absolute; bottom: calc(var(--platter) * .018); left: calc(50% - var(--platter) * .026);
+  width: calc(var(--platter) * .048); height: calc(var(--platter) * .086);
+  transform: translate(-50%, 0) rotate(22deg); transform-origin: 50% 0;
+  border-radius: 3px 3px 5px 5px;
+  background: linear-gradient(150deg, #E2C693 0%, #AA8E5E 48%, #5D4B2F 85%, #2E2518 100%);
+  box-shadow: 0 10px 16px rgba(4, 3, 3, .65);
+}
+.tonearm__lift {
+  position: absolute; right: -45%; top: 28%; width: 45%; height: 2px;
+  background: var(--brass); border-radius: 1px;
+}
+.tonearm__cartridge {
+  position: absolute; inset: 46% 12% -16%; border-radius: 2px;
+  background: #1B1816; border: 1px solid rgba(200, 164, 107, .35);
+}
+.tonearm__stylus {
+  position: absolute; bottom: -28%; left: 50%; width: 3px; height: 24%;
+  transform: translateX(-50%); border-radius: 0 0 2px 2px;
+  background: #D8C4A0; transition: background 200ms ease;
+}
+.tonearm.is-on .tonearm__stylus { background: #FF5938; }
 
-/* ---------- Sleeve Panel (Classic VINIL Cleanliness) ---------- */
+/* ---------- Sleeve Panel ---------- */
 .sleeve-panel {
   display: flex; flex-direction: column; justify-content: center;
   gap: clamp(10px, 1.6vh, 16px); min-width: 0;
@@ -413,12 +466,16 @@ body[data-route="about"] .cd-disc__media { visibility: hidden; z-index: -1; }
 
 .sleeve-card {
   position: relative; width: clamp(150px, 24vh, 224px); aspect-ratio: 1 / 1; flex: 0 0 auto;
-  border-radius: 4px; overflow: hidden; background: var(--surface);
+  border-radius: 3px; overflow: hidden; background: var(--surface);
   box-shadow: 0 24px 48px -22px rgba(0, 0, 0, .92), 0 0 0 1px rgba(242, 232, 216, .1);
+}
+.sleeve-card__ringwear {
+  position: absolute; inset: 8%; border-radius: 50%; z-index: 2; pointer-events: none;
+  border: 1px solid rgba(242, 232, 216, .08);
 }
 .sleeve-card__spine {
   position: absolute; left: 0; top: 0; bottom: 0; width: 8%; z-index: 2;
-  background: linear-gradient(90deg, rgba(255, 255, 255, .14), rgba(6, 5, 4, .45) 60%, transparent);
+  background: linear-gradient(90deg, rgba(6, 5, 4, .58), transparent);
 }
 .sleeve-card__art { position: absolute; inset: 0; background-size: cover; background-position: center; }
 .sleeve-card__foot {
@@ -458,7 +515,7 @@ body[data-route="about"] .cd-disc__media { visibility: hidden; z-index: -1; }
 .is-immersive .topbar, .is-immersive .sleeve-panel, .is-immersive .rail { display: none; }
 .is-immersive .deck-main { grid-template-columns: 1fr; }
 
-/* ---------- S4 Shelf (Wooden Planks + Peeking Silver CD) ---------- */
+/* ---------- S4 Shelf (Wooden Planks + Peeking Black Vinyl LP) ---------- */
 .screen--shelf { display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 6px) clamp(16px, 3.2vw, 40px) 0; }
 .pagebar { display: flex; align-items: center; gap: 14px; padding: 6px 0 16px; min-height: 62px; }
 .pagebar__titles { display: grid; gap: 2px; }
@@ -482,13 +539,14 @@ body[data-route="about"] .cd-disc__media { visibility: hidden; z-index: -1; }
 .jacket__open { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; }
 .jacket__stage { position: relative; aspect-ratio: 1 / 1; }
 .jacket__peek {
-  position: absolute; top: 5%; right: 2%; width: 90%; height: 90%; border-radius: 50%;
-  background: conic-gradient(from 30deg, #B5BEC7, #E9EEF2, #7A838C, #E9EEF2, #B5BEC7);
-  box-shadow: 0 6px 14px rgba(6, 5, 4, .75);
+  position: absolute; top: 5%; right: 0; width: 90%; height: 90%; border-radius: 50%;
+  background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .055) 0 .7px, transparent .7px 2.3px), #0B0A0B;
+  box-shadow: inset 0 0 0 1px rgba(242, 232, 216, .14), 0 6px 14px rgba(6, 5, 4, .75);
+  transform: translateX(8%) rotate(6deg);
   transition: transform 320ms var(--ease-sheet); z-index: 1;
 }
-.jacket__peek::after { content: ""; position: absolute; inset: 37%; border-radius: 50%; background: var(--bg); }
-.jacket__open:hover .jacket__peek { transform: translateX(18%) rotate(18deg); }
+.jacket__peek::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: var(--brass); }
+.jacket__open:hover .jacket__peek { transform: translateX(18%) rotate(14deg); }
 
 .jacket__sleeve {
   position: relative; display: block; width: 100%; height: 100%; border-radius: 3px; overflow: hidden; z-index: 2;
@@ -498,7 +556,7 @@ body[data-route="about"] .cd-disc__media { visibility: hidden; z-index: -1; }
 }
 .jacket__open:hover .jacket__sleeve { transform: rotate(0deg) translateY(-5px); }
 .jacket__art { position: absolute; inset: 0; background-size: cover; background-position: center; }
-.jacket__spine { position: absolute; left: 0; top: 0; bottom: 0; width: 8%; background: linear-gradient(90deg, rgba(255, 255, 255, .14), rgba(6, 5, 4, .55) 60%, transparent); }
+.jacket__spine { position: absolute; left: 0; top: 0; bottom: 0; width: 8%; background: linear-gradient(90deg, rgba(6, 5, 4, .6), transparent); }
 .jacket__badge {
   position: absolute; top: 8px; left: 10px; padding: 2px 6px; border-radius: 3px;
   background: rgba(14, 12, 11, .84); font-family: var(--font-mono); font-size: 9px; font-weight: 700; color: var(--paper-2);
@@ -545,12 +603,13 @@ body[data-route="about"] .cd-disc__media { visibility: hidden; z-index: -1; }
 .add-tools { margin-top: 10px; }
 .add-state { margin-top: 14px; }
 .add-preview { display: flex; gap: 14px; align-items: center; padding: 12px; background: rgba(34, 27, 21, .5); border: 1px solid var(--line); border-radius: 6px; }
-.mini-cd {
-  width: 76px; height: 76px; border-radius: 50%; flex: 0 0 auto; position: relative;
-  background-size: cover; background-position: center; border: 2px solid rgba(255, 255, 255, .38);
-  animation: spin 4s linear infinite;
+.mini-disc {
+  width: 78px; height: 78px; border-radius: 50%; flex: 0 0 auto; position: relative;
+  background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .06) 0 .7px, transparent .7px 2.3px), #0B0A0B;
+  animation: spin 3.2s linear infinite;
 }
-.mini-cd::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: var(--bg-2); border: 1px solid rgba(200, 164, 107, .4); }
+.mini-disc__label { position: absolute; inset: 28%; border-radius: 50%; overflow: hidden; border: 1px solid rgba(200, 164, 107, .45); }
+.mini-disc__art { position: absolute; inset: 0; background-size: cover; background-position: center; }
 .add-preview__text { display: grid; gap: 4px; min-width: 0; }
 .add-preview__title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .add-preview__meta { font-size: 12px; color: var(--text-dim); }
@@ -581,10 +640,10 @@ body[data-route="about"] .cd-disc__media { visibility: hidden; z-index: -1; }
   .deck-main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
   .sleeve-panel { border-left: 0; border-top: 1px solid var(--line); padding: 12px 0 6px; }
   .sleeve-card { display: none; }
-  .screen--deck { --deck-size: min(max(240px, 46vmin), 82vw, 440px); }
+  .screen--deck { --platter: min(max(240px, 46vmin), 78vw, 420px); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: 120ms !important; }
-  .cd-demo, .mini-cd { animation: none !important; }
+  .onboarding__disc, .mini-disc { animation: none !important; }
   .fly-jacket { display: none !important; }
 }

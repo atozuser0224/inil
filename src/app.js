@@ -1,5 +1,5 @@
 /**
- * INIL — VINIL-Heritage Retro Top-Loading CD Player Controller
+ * INIL — Hyper-Realistic Analog Vinyl Turntable Controller
  */
 (function () {
   'use strict';
@@ -26,16 +26,19 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   };
   var makeId = function () {
-    return 'cd-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    return 'lp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
   };
 
   var LS = {
-    records: 'inil.collection.v3',
-    current: 'inil.current.v3',
-    onboarded: 'inil.onboarded.v3'
+    records: 'inil.collection.v4',
+    current: 'inil.current.v4',
+    onboarded: 'inil.onboarded.v4'
   };
   var ROUTES = ['onboarding', 'deck', 'add', 'shelf', 'about', 'immersive'];
   var DECK_ROUTES = ['deck', 'add', 'immersive'];
+  var ARM_REST = 11;
+  var ARM_START = 35.5;
+  var ARM_END = 44.5;
 
   var PALETTES = [
     ['#B4462E', '#5E2417'], ['#C8A46B', '#6F5229'], ['#3F5D53', '#1E322C'],
@@ -111,8 +114,7 @@
     physics: {
       angle: 0,
       velocity: 0,
-      prismOffset: 10,
-      pointerTilt: 0,
+      strobe: 0,
       scratching: false,
       lastFrame: 0
     }
@@ -155,6 +157,13 @@
   function supportsVideoSurface(rec) {
     if (!rec) return false;
     return !!(rec.mirrorVideoId || rec.provider === 'youtube' || rec.provider === 'vimeo');
+  }
+
+  function isVideoVisible(rec) {
+    if (!rec) return false;
+    return !!(state.blockedId !== rec.id && engine && engine.isReady() &&
+      ((supportsVideoSurface(rec) && state.showVideoOverlay) ||
+       (rec.provider === 'apple' && !rec.previewUrl)));
   }
 
   function metaLine(rec) {
@@ -209,8 +218,19 @@
   }
 
   /* ============================================================
-     Deck & CD Render
+     Deck & Turntable Render
      ============================================================ */
+  function updateArmGeometry() {
+    if (!el.tonearmArm || state.physics.scratching) return;
+    if (!state.playing) {
+      el.tonearmArm.style.setProperty('--arm-rot', ARM_REST + 'deg');
+      return;
+    }
+    var frac = (state.liveDuration > 0) ? clamp(state.liveTime / state.liveDuration, 0, 1) : 0;
+    var deg = ARM_START + frac * (ARM_END - ARM_START);
+    el.tonearmArm.style.setProperty('--arm-rot', deg.toFixed(2) + 'deg');
+  }
+
   function setChip(text, name) {
     if (el.chipState) {
       el.chipState.dataset.state = name;
@@ -239,27 +259,23 @@
     var rec = currentRecord();
     var fallback = !!(rec && state.blockedId === rec.id);
     var playing = !!(state.playing && !fallback);
+    var videoVis = isVideoVisible(rec);
 
-    el.cdDrive.classList.toggle('is-empty', !rec);
-    el.cdDrive.classList.toggle('is-playing', playing);
-    if (el.clampArm) el.clampArm.classList.toggle('is-locked', playing);
-    if (el.ledText) el.ledText.textContent = playing ? 'PLAY' : (state.started && rec ? 'PAUSE' : 'STOP');
-
-    var showVideo = !!(rec && !fallback && engine && engine.isReady() &&
-      ((supportsVideoSurface(rec) && state.showVideoOverlay) ||
-       (rec.provider === 'apple' && !rec.previewUrl)));
-
-    el.cdDrive.classList.toggle('is-video-visible', showVideo);
-    el.cdDrive.classList.toggle('is-interactive', !!(rec && state.embedInteractive));
+    el.turntablePlinth.classList.toggle('is-playing', playing);
+    el.platter.classList.toggle('is-playing', playing);
+    el.tonearm.classList.toggle('is-on', playing);
+    updateArmGeometry();
 
     var stateName = playing ? 'playing' : ((state.started && rec) ? 'paused' : 'up');
-    var stateText = playing ? '회전 재생 중' : ((state.started && rec) ? '일시정지' : '트레이 대기');
+    var stateText = playing ? '재생 중' : ((state.started && rec) ? '일시정지' : '바늘 올림');
     setChip(stateText, stateName);
 
     var pInfo = rec ? Links.PROVIDERS[rec.mirrorVideoId ? 'youtube' : rec.provider] : null;
     if (rec) {
-      applyArtNode(el.cdArt, rec);
-      el.sourceBadge.textContent = rec.mirrorVideoId ? 'SPOTIFY · YOUTUBE' : (pInfo ? pInfo.label.toUpperCase() : 'DISC');
+      applyArtNode(el.labelCoverArt, rec);
+      el.labelCoverTitle.textContent = rec.title;
+      el.labelCoverNote.textContent = fallback ? '재생 불가 · 표지로 표시' : '';
+      el.sourceBadge.textContent = rec.mirrorVideoId ? 'SPOTIFY · YOUTUBE' : (pInfo ? pInfo.label.toUpperCase() : 'LP');
       el.deckTitle.textContent = rec.title;
       el.deckMeta.textContent = metaLine(rec);
       el.railTitle.textContent = rec.title;
@@ -268,18 +284,24 @@
       el.sleeveFoot.textContent = rec.channel || (pInfo ? pInfo.label : '');
     } else {
       el.sourceBadge.textContent = 'NONE';
-      el.deckTitle.textContent = '올려진 CD가 없어요';
-      el.deckMeta.textContent = '링크를 추가하면 CD가 트레이 위에 올라갑니다.';
-      el.railTitle.textContent = '올려진 CD가 없어요';
+      el.deckTitle.textContent = '올려진 판이 없어요';
+      el.deckMeta.textContent = '링크를 추가하면 LP 판이 턴테이블 위에 올라갑니다.';
+      el.railTitle.textContent = '올려진 판이 없어요';
       el.sleeveCard.hidden = true;
     }
+
+    el.label.classList.toggle('is-empty', !rec);
+    el.label.classList.toggle('is-fallback', fallback);
+    el.label.classList.toggle('is-ready', !!(rec && engine && engine.isReady() && !fallback));
+    el.label.classList.toggle('is-video-mode', videoVis);
+    el.label.classList.toggle('is-interactive', !!(rec && state.embedInteractive));
 
     el.btnViewMode.hidden = !(rec && (supportsVideoSurface(rec) || rec.provider === 'spotify' || rec.provider === 'soundcloud'));
     if (!el.btnViewMode.hidden) {
       if (supportsVideoSurface(rec)) {
-        el.btnViewMode.textContent = state.showVideoOverlay ? 'CD 커버 보기' : '영상 보기';
+        el.btnViewMode.textContent = state.showVideoOverlay ? '레이블 커버 보기' : '영상 보기';
       } else {
-        el.btnViewMode.textContent = state.embedInteractive ? 'CD 커버 보기' : '위젯 열기';
+        el.btnViewMode.textContent = state.embedInteractive ? '레이블 커버 보기' : '위젯 열기';
       }
     }
 
@@ -290,16 +312,16 @@
 
     el.deckNote.classList.toggle('is-error', fallback);
     if (!rec) {
-      el.deckNote.textContent = '오른쪽 위 + 버튼을 눌러 첫 CD를 만들어보세요.';
+      el.deckNote.textContent = '오른쪽 위 + 버튼을 눌러 첫 LP 판을 만들어보세요.';
     } else if (fallback) {
       el.deckNote.textContent = '이 링크는 임베드 재생이 제한되었어요. 다른 링크나 YouTube 연결을 사용해보세요.';
     } else if (playing) {
-      el.deckNote.textContent = '클램프 암을 올리거나 CD를 탭하면 멈춥니다.';
+      el.deckNote.textContent = '바늘을 올리거나 판을 터치하면 멈춥니다.';
     } else {
-      el.deckNote.textContent = 'CD를 누르거나 재생 버튼을 누르면 클램프가 닫히며 회전합니다.';
+      el.deckNote.textContent = '바늘을 내리거나 판을 누르면 33⅓ RPM으로 돌아갑니다.';
     }
 
-    el.btnPlay.textContent = !rec ? 'CD 만들기' : (fallback ? '다시 시도' : (playing ? '일시정지' : '재생'));
+    el.btnPlay.textContent = !rec ? '판 만들기' : (fallback ? '다시 시도' : (playing ? '일시정지' : '재생'));
     el.railPrev.disabled = state.records.length <= 1;
     el.railNext.disabled = state.records.length <= 1;
     el.btnImmersive.disabled = !rec;
@@ -316,12 +338,11 @@
       var pct = clamp((t / d) * 100, 0, 100);
       el.railFill.style.width = pct + '%';
       el.railProgress.setAttribute('aria-valuenow', String(Math.round(pct)));
-      if (el.laserHead) el.laserHead.style.left = (10 + (pct / 100) * 68).toFixed(1) + '%';
     } else {
       el.railTime.textContent = '0:00 / ' + (rec && rec.duration ? rec.duration : '--:--');
       el.railFill.style.width = '0%';
-      if (el.laserHead) el.laserHead.style.left = '10%';
     }
+    updateArmGeometry();
   }
 
   /* ============================================================
@@ -364,6 +385,7 @@
         } else if (st === 'ended') {
           state.playing = false;
           state.started = true;
+          FX.playStylusLift();
           if (state.records.length > 1) {
             stepRecord(1);
             return;
@@ -407,6 +429,12 @@
     renderDeck();
   }
 
+  function triggerCueAnim() {
+    if (!el.tonearm) return;
+    el.tonearm.classList.add('is-cueing');
+    setTimeout(function () { el.tonearm.classList.remove('is-cueing'); }, 220);
+  }
+
   function playDeck() {
     var rec = currentRecord();
     if (!rec) { navigate('add'); return; }
@@ -414,6 +442,7 @@
       state.blockedId = null;
       mountedRecKey = '';
     }
+    triggerCueAnim();
     FX.playStylusDrop();
     state.playing = true;
     state.started = true;
@@ -423,6 +452,7 @@
   }
 
   function pauseDeck() {
+    triggerCueAnim();
     FX.playStylusLift();
     state.playing = false;
     if (engine) engine.pause();
@@ -470,7 +500,7 @@
     }
     renderShelf();
     renderDeck();
-    toast('CD를 선반에서 뺐어요.');
+    toast('판을 선반에서 내렸어요.');
   }
 
   function stepRecord(delta) {
@@ -485,7 +515,7 @@
   }
 
   /* ============================================================
-     CD Spin Inertia & Optical Prism Physics
+     LP Platter Inertia & Strobe Physics (Always Runs)
      ============================================================ */
   function startPhysicsLoop() {
     function tick(now) {
@@ -493,17 +523,29 @@
       state.physics.lastFrame = now;
 
       if (!state.physics.scratching) {
-        var targetVel = state.playing ? 260 : 0; // brisk authentic optical CD spin
-        var tau = state.playing ? 0.36 : 0.85;
-        var alpha = 1 - Math.exp(-dt / tau);
-        state.physics.velocity += (targetVel - state.physics.velocity) * alpha;
-        if (!state.playing && Math.abs(state.physics.velocity) < 0.4) state.physics.velocity = 0;
+        if (state.playing) {
+          var alphaUp = 1 - Math.exp(-dt / 0.34);
+          state.physics.velocity += (200 - state.physics.velocity) * alphaUp;
+        } else if (state.physics.velocity > 0) {
+          var alphaDown = 1 - Math.exp(-dt / 0.45);
+          state.physics.velocity = Math.max(0, state.physics.velocity * (1 - alphaDown) - 35 * dt);
+          if (state.physics.velocity < 2) state.physics.velocity = 0;
+        }
         state.physics.angle = (state.physics.angle + state.physics.velocity * dt) % 360;
-        state.physics.prismOffset = (state.physics.prismOffset - state.physics.velocity * 0.16 * dt) % 360;
+        state.physics.strobe = (state.physics.strobe - state.physics.velocity * 0.32 * dt) % 360;
       }
 
-      if (el.cdDisc) el.cdDisc.style.transform = 'rotate(' + state.physics.angle.toFixed(2) + 'deg)';
-      if (el.cdPrism) el.cdPrism.style.transform = 'rotate(' + (state.physics.prismOffset + state.physics.pointerTilt).toFixed(2) + 'deg)';
+      if (el.disc) el.disc.style.transform = 'rotate(' + state.physics.angle.toFixed(2) + 'deg)';
+      if (el.platterStrobe) el.platterStrobe.style.transform = 'rotate(' + state.physics.strobe.toFixed(2) + 'deg)';
+
+      var rec = currentRecord();
+      if (el.labelCover) {
+        if (!isVideoVisible(rec)) {
+          el.labelCover.style.transform = 'rotate(' + state.physics.angle.toFixed(2) + 'deg)';
+        } else {
+          el.labelCover.style.transform = 'rotate(0deg)';
+        }
+      }
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
@@ -568,8 +610,8 @@
     } else if (st.status === 'preview') {
       if (st.parsedList.length > 1) {
         html = '<div class="add-preview"><div class="add-preview__text">' +
-          '<span class="add-preview__title">' + st.parsedList.length + '장의 CD를 한 번에 만듭니다</span>' +
-          '<span class="add-preview__meta">추가 후 첫 번째 CD가 트레이에 올라갑니다.</span></div></div>';
+          '<span class="add-preview__title">' + st.parsedList.length + '장의 판을 한 번에 만듭니다</span>' +
+          '<span class="add-preview__meta">추가 후 첫 번째 판이 플래터에 올라갑니다.</span></div></div>';
       } else {
         var p = st.parsedList[0];
         var m = st.meta || {};
@@ -580,7 +622,9 @@
           : 'background:linear-gradient(135deg,' + v.c1 + ',' + v.c2 + ')';
         html =
           '<div class="add-preview">' +
-            '<div class="mini-cd" style="' + artStyle + '" aria-hidden="true"></div>' +
+            '<div class="mini-disc" aria-hidden="true">' +
+              '<span class="mini-disc__label"><span class="mini-disc__art" style="' + artStyle + '"></span></span>' +
+            '</div>' +
             '<div class="add-preview__text">' +
               '<span class="t-mono" style="font-size:10.5px;color:var(--brass)">' + esc(pInfo.label) + '</span>' +
               '<span class="add-preview__title">' + esc(m.title || p.defaultTitle) + '</span>' +
@@ -650,11 +694,11 @@
 
     writeRecords();
     var firstRec = created[0];
-    var mini = el.addState.querySelector('.mini-cd');
+    var mini = el.addState.querySelector('.mini-disc');
     var rect = mini ? mini.getBoundingClientRect() : null;
     setCurrent(firstRec.id);
     navigate('deck');
-    toast(created.length > 1 ? created.length + '장의 CD를 선반에 올렸어요.' : 'CD를 트레이에 올렸어요.');
+    toast(created.length > 1 ? created.length + '장의 판을 선반에 올렸어요.' : '판을 플래터에 올렸어요.');
     flyToPlatter(rect, firstRec, function () { playDeck(); });
   }
 
@@ -684,7 +728,7 @@
     if (first) {
       setCurrent(first.id);
       navigate('deck');
-      toast('로컬 음원 CD를 올렸어요.');
+      toast('로컬 음원을 판으로 올렸어요.');
       playDeck();
     }
   }
@@ -702,7 +746,7 @@
   function jacketHTML(rec) {
     var v = coverVars(rec.sourceId || rec.id);
     var current = state.currentId === rec.id;
-    var pInfo = Links.PROVIDERS[rec.mirrorVideoId ? 'youtube' : rec.provider] || { badge: 'CD' };
+    var pInfo = Links.PROVIDERS[rec.mirrorVideoId ? 'youtube' : rec.provider] || { badge: 'LP' };
     var artStyle = rec.artworkUrl ? 'background-image:url(\'' + esc(rec.artworkUrl) + '\')' : '';
     return '' +
       '<article class="jacket' + (current ? ' is-current' : '') + '" data-id="' + esc(rec.id) + '">' +
@@ -726,7 +770,7 @@
 
   function renderShelf() {
     var recs = state.records;
-    el.shelfCount.textContent = recs.length + '장의 CD';
+    el.shelfCount.textContent = recs.length + '장의 판';
     el.shelfEmpty.hidden = recs.length > 0;
     el.shelfRows.innerHTML = '';
 
@@ -759,7 +803,7 @@
   function flyToPlatter(fromRect, rec, done) {
     done = done || function () {};
     if (!fromRect || fromRect.width < 14 || reducedMotion()) { done(); return; }
-    var target = el.cdDisc.getBoundingClientRect();
+    var target = el.label.getBoundingClientRect();
     if (!target.width) { done(); return; }
 
     var art = document.createElement('div');
@@ -776,7 +820,7 @@
 
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        art.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ') rotate(24deg)';
+        art.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ') rotate(-12deg)';
         art.style.borderRadius = '50%';
       });
     });
@@ -795,7 +839,7 @@
   function renderAbout() {
     el.aboutCount.textContent = '현재 ' + state.records.length + '장';
     if (!state.resetAsk) {
-      el.resetBtn.textContent = '보관함 초기화';
+      el.resetBtn.textContent = '선반 초기화';
       el.resetBtn.classList.remove('is-confirm');
     }
   }
@@ -810,7 +854,7 @@
   }
 
   /* ============================================================
-     Events
+     Events (Vinyl Scratch, Tonearm Drag, Seek Rail, Shortcuts)
      ============================================================ */
   function bindEvents() {
     var onLoc = function () {
@@ -829,7 +873,7 @@
     el.sheetScrim.addEventListener('click', function () { navigate('deck'); });
 
     el.btnPlay.addEventListener('click', togglePlayback);
-    el.clampArm.addEventListener('click', togglePlayback);
+    el.plinthSwitch.addEventListener('click', togglePlayback);
     el.railPrev.addEventListener('click', function () { stepRecord(-1); });
     el.railNext.addEventListener('click', function () { stepRecord(1); });
 
@@ -878,19 +922,28 @@
       updateRail();
     });
 
-    el.cdDrive.addEventListener('pointermove', function (e) {
-      var rect = el.cdDrive.getBoundingClientRect();
-      var dx = (e.clientX - (rect.left + rect.width / 2)) / rect.width;
-      state.physics.pointerTilt = dx * 28;
-    });
-
-    // CD Tap / Double-tap / Circular Scratch Scrubbing
-    var scratch = null;
+    // Center Label Tap / Double-tap
     var lastTap = 0;
     var tapTimer = 0;
-    el.cdHit.addEventListener('pointerdown', function (e) {
+    el.labelHit.addEventListener('click', function () {
+      var now = performance.now();
+      if (now - lastTap < 270) {
+        lastTap = 0;
+        clearTimeout(tapTimer);
+        if (state.route === 'immersive') navigate('deck');
+        else if (currentRecord()) navigate('immersive');
+        return;
+      }
+      lastTap = now;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function () { togglePlayback(); }, 190);
+    });
+
+    // Vinyl Disc Circular Scratch Scrubbing
+    var scratch = null;
+    el.disc.addEventListener('pointerdown', function (e) {
       if (e.button !== undefined && e.button !== 0) return;
-      var rect = el.cdDisc.getBoundingClientRect();
+      var rect = el.platter.getBoundingClientRect();
       var cx = rect.left + rect.width / 2;
       var cy = rect.top + rect.height / 2;
       scratch = {
@@ -899,9 +952,9 @@
         deltaTotal: 0, moved: false
       };
       state.physics.scratching = true;
-      try { el.cdHit.setPointerCapture(e.pointerId); } catch (err) {}
+      try { el.disc.setPointerCapture(e.pointerId); } catch (err) {}
     });
-    el.cdHit.addEventListener('pointermove', function (e) {
+    el.disc.addEventListener('pointermove', function (e) {
       if (!scratch || e.pointerId !== scratch.id) return;
       var ang = Math.atan2(e.clientY - scratch.cy, e.clientX - scratch.cx) * 180 / Math.PI;
       var diff = ang - scratch.lastAng;
@@ -915,31 +968,51 @@
     var endScratch = function (e) {
       if (!scratch || e.pointerId !== scratch.id) return;
       state.physics.scratching = false;
-      try { el.cdHit.releasePointerCapture(e.pointerId); } catch (err) {}
+      try { el.disc.releasePointerCapture(e.pointerId); } catch (err) {}
       if (scratch.moved) {
         if (engine && state.liveDuration > 0) {
-          var nextSec = clamp(state.liveTime + (scratch.deltaTotal / 360) * 8, 0, state.liveDuration);
+          var nextSec = clamp(state.liveTime + (scratch.deltaTotal / 360) * 6, 0, state.liveDuration);
           state.liveTime = nextSec;
           engine.seek(nextSec);
           updateRail();
         }
       } else {
-        var now = performance.now();
-        if (now - lastTap < 270) {
-          lastTap = 0;
-          clearTimeout(tapTimer);
-          if (state.route === 'immersive') navigate('deck');
-          else if (currentRecord()) navigate('immersive');
-        } else {
-          lastTap = now;
-          clearTimeout(tapTimer);
-          tapTimer = setTimeout(function () { togglePlayback(); }, 190);
-        }
+        togglePlayback();
       }
       scratch = null;
     };
-    el.cdHit.addEventListener('pointerup', endScratch);
-    el.cdHit.addEventListener('pointercancel', endScratch);
+    el.disc.addEventListener('pointerup', endScratch);
+    el.disc.addEventListener('pointercancel', endScratch);
+
+    // Tonearm Drag
+    var armDrag = null;
+    el.tonearm.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      armDrag = { id: e.pointerId, startY: e.clientY, base: state.playing ? ARM_START : ARM_REST, dy: 0, moved: false };
+      el.tonearm.classList.add('is-dragging');
+      try { el.tonearm.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    el.tonearm.addEventListener('pointermove', function (e) {
+      if (!armDrag || e.pointerId !== armDrag.id) return;
+      var dy = e.clientY - armDrag.startY;
+      armDrag.dy = dy;
+      if (Math.abs(dy) > 3) armDrag.moved = true;
+      el.tonearmArm.style.setProperty('--arm-rot', clamp(armDrag.base + dy * 0.22, ARM_REST - 6, ARM_END + 4) + 'deg');
+    });
+    var endArmDrag = function (e) {
+      if (!armDrag || e.pointerId !== armDrag.id) return;
+      var dy = armDrag.dy;
+      var moved = armDrag.moved;
+      el.tonearm.classList.remove('is-dragging');
+      try { el.tonearm.releasePointerCapture(e.pointerId); } catch (err) {}
+      armDrag = null;
+      if (!moved || Math.abs(dy) < 14) { togglePlayback(); return; }
+      if (dy > 0) { if (!state.playing) playDeck(); else updateArmGeometry(); }
+      else { if (state.playing) pauseDeck(); else updateArmGeometry(); }
+    };
+    el.tonearm.addEventListener('pointerup', endArmDrag);
+    el.tonearm.addEventListener('pointercancel', endArmDrag);
 
     // Add Sheet
     el.linkInput.addEventListener('input', function () {
@@ -992,7 +1065,7 @@
       setCurrent(state.records[0].id);
       renderShelf();
       renderDeck();
-      toast('기본 CD 3장을 복원했어요.');
+      toast('기본 판 3장을 복원했어요.');
     });
 
     // About Backup / Reset
@@ -1000,9 +1073,9 @@
       var blob = new Blob([JSON.stringify(state.records, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'inil-cds-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = 'inil-records-' + new Date().toISOString().slice(0, 10) + '.json';
       a.click();
-      toast('보관함 JSON을 내보냈어요.');
+      toast('선반 JSON을 내보냈어요.');
     });
     el.importFile.addEventListener('change', function () {
       var file = el.importFile.files && el.importFile.files[0];
@@ -1018,7 +1091,7 @@
           setCurrent(valid[0] ? valid[0].id : null);
           renderAbout();
           renderDeck();
-          toast(valid.length + '장의 CD를 가져왔어요.');
+          toast(valid.length + '장의 판을 가져왔어요.');
         } catch (err) {
           toast('올바른 JSON 파일이 아니에요.', 'error');
         }
@@ -1040,7 +1113,7 @@
       setCurrent(null);
       renderAbout();
       renderDeck();
-      toast('보관함을 초기화했어요.');
+      toast('선반을 초기화했어요.');
     });
 
     // Keyboard Shortcuts
@@ -1087,15 +1160,20 @@
     el.immChipText = $('#immChipText');
     el.immExit = $('#immExit');
 
-    el.cdDrive = $('#cdDrive');
-    el.cdDisc = $('#cdDisc');
-    el.cdArt = $('#cdArt');
-    el.cdPrism = $('#cdPrism');
+    el.turntablePlinth = $('#turntablePlinth');
+    el.plinthSwitch = $('#plinthSwitch');
+    el.platter = $('#platter');
+    el.platterStrobe = $('#platterStrobe');
+    el.disc = $('#disc');
+    el.label = $('#label');
     el.labelPlayer = $('#labelPlayer');
-    el.cdHit = $('#cdHit');
-    el.laserHead = $('#laserHead');
-    el.clampArm = $('#clampArm');
-    el.ledText = $('#ledText');
+    el.labelCover = $('#labelCover');
+    el.labelCoverArt = $('#labelCoverArt');
+    el.labelCoverTitle = $('#labelCoverTitle');
+    el.labelCoverNote = $('#labelCoverNote');
+    el.labelHit = $('#labelHit');
+    el.tonearm = $('#tonearm');
+    el.tonearmArm = $('#tonearmArm');
 
     el.sourceBadge = $('#sourceBadge');
     el.btnViewMode = $('#btnViewMode');
