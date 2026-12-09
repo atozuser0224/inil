@@ -231,18 +231,19 @@
           if (token !== sessionToken) return;
           var target = mountEl.querySelector('#ytMount');
           if (!target) return;
+          var playerVars = {
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            controls: 1,
+            fs: 0,
+            disablekb: 1,
+            iv_load_policy: 3
+          };
+          if (location.protocol === 'https:') playerVars.origin = location.origin;
           var player = new global.YT.Player(target, {
             videoId: effectiveVideoId,
-            playerVars: {
-              playsinline: 1,
-              origin: location.origin,
-              rel: 0,
-              modestbranding: 1,
-              controls: 1,
-              fs: 0,
-              disablekb: 1,
-              iv_load_policy: 3
-            },
+            playerVars: playerVars,
             events: {
               onReady: function (ev) {
                 if (token !== sessionToken) return;
@@ -403,7 +404,7 @@
       if (effectiveProvider === 'soundcloud') {
         var scSrc = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(rec.canonicalUrl) +
           '&color=%23C9A461&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true';
-        mountEl.innerHTML = '<iframe id="scFrame" class="embed-mount" title="SoundCloud Player" allow="autoplay" src="' + scSrc + '"></iframe>';
+        mountEl.innerHTML = '<iframe id="scFrame" class="embed-mount" title="SoundCloud Player" allow="autoplay; encrypted-media" src="' + scSrc + '"></iframe>';
         var scFrame = mountEl.querySelector('#scFrame');
         var widget = null;
         var scDuration = 0;
