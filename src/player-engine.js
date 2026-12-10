@@ -328,6 +328,8 @@
         mountEl.innerHTML = '<div id="spMount" class="embed-mount embed-mount--spotify"></div>';
         var ctrlRef = null;
         var spPaused = true;
+        var spEndFired = false;
+        var lastSpPos = 0;
         active = {
           provider: 'spotify',
           ready: false,
@@ -337,6 +339,10 @@
             this.wantPlay = true;
             if (!ctrlRef) return;
             try {
+              if (spEndFired) {
+                spEndFired = false;
+                ctrlRef.seek(0);
+              }
               if (spPaused) ctrlRef.togglePlay();
               else ctrlRef.play();
             } catch (e) {}
@@ -351,6 +357,7 @@
           },
           seek: function (sec) {
             if (!ctrlRef) return;
+            spEndFired = false;
             try { ctrlRef.seek(Math.floor(sec)); } catch (e) {}
           },
           setRate: function () {},
@@ -380,14 +387,24 @@
               if (token !== sessionToken) return;
               var d = (e && e.data) || {};
               spPaused = !!d.isPaused;
+              var pos = typeof d.position === 'number' ? d.position : 0;
+              var dur = typeof d.duration === 'number' ? d.duration : 0;
               if (!spPaused) {
+                spEndFired = false;
                 active.startedOnce = true;
                 if (cb.onState) cb.onState('playing');
               } else if (active.startedOnce) {
-                if (cb.onState) cb.onState('paused');
+                var nearEnd = dur > 1000 && (pos >= dur - 600 || (lastSpPos >= dur - 2000 && pos <= 500));
+                if (nearEnd && !spEndFired) {
+                  spEndFired = true;
+                  if (cb.onState) cb.onState('ended');
+                } else if (!spEndFired) {
+                  if (cb.onState) cb.onState('paused');
+                }
               }
+              lastSpPos = pos;
               if (typeof d.position === 'number' && typeof d.duration === 'number') {
-                if (cb.onProgress) cb.onProgress(d.position / 1000, d.duration / 1000);
+                if (cb.onProgress) cb.onProgress(pos / 1000, dur / 1000);
               }
             });
             if (cb.onReady) cb.onReady({ duration: 0 });

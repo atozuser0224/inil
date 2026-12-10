@@ -32,7 +32,8 @@
   var LS = {
     records: 'inil.collection.v5',
     current: 'inil.current.v5',
-    onboarded: 'inil.onboarded.v5'
+    onboarded: 'inil.onboarded.v5',
+    repeat: 'inil.repeat.v5'
   };
   var ROUTES = ['onboarding', 'deck', 'add', 'shelf', 'about', 'immersive'];
   var DECK_ROUTES = ['deck', 'add', 'immersive'];
@@ -106,6 +107,7 @@
     blockedId: null,
     liveTime: 0,
     liveDuration: 0,
+    repeat: 'all', // 'all' | 'one' | 'off'
     showVideoOverlay: true,
     embedInteractive: false,
     deleteAsk: null,
@@ -326,6 +328,13 @@
     el.railNext.disabled = state.records.length <= 1;
     el.btnImmersive.disabled = !rec;
 
+    if (el.railRepeat) {
+      var repLabel = state.repeat === 'one' ? 'Repeat: Current Record' : (state.repeat === 'all' ? 'Repeat: Crate' : 'Repeat: Off');
+      el.railRepeat.setAttribute('data-repeat', state.repeat);
+      el.railRepeat.setAttribute('aria-label', repLabel);
+      el.railRepeat.setAttribute('title', repLabel);
+    }
+
     updateRail();
   }
 
@@ -383,12 +392,23 @@
         } else if (st === 'paused') {
           state.playing = false;
         } else if (st === 'ended') {
-          state.playing = false;
-          state.started = true;
-          FX.playStylusLift();
-          if (state.records.length > 1) {
+          if (state.repeat === 'one' || (state.repeat === 'all' && state.records.length <= 1)) {
+            state.liveTime = 0;
+            state.playing = true;
+            state.started = true;
+            updateRail();
+            triggerCueAnim();
+            if (engine) {
+              engine.seek(0);
+              engine.play();
+            }
+          } else if (state.repeat === 'all' && state.records.length > 1) {
             stepRecord(1);
             return;
+          } else {
+            state.playing = false;
+            state.started = true;
+            FX.playStylusLift();
           }
         }
         renderDeck();
@@ -853,6 +873,16 @@
     toastTimer = setTimeout(function () { el.toast.classList.remove('is-in'); }, 1800);
   }
 
+  function cycleRepeat() {
+    var order = ['all', 'one', 'off'];
+    var idx = order.indexOf(state.repeat);
+    state.repeat = order[(idx + 1) % order.length];
+    lsSet(LS.repeat, state.repeat);
+    renderDeck();
+    var msg = state.repeat === 'one' ? 'Repeat: Current record' : (state.repeat === 'all' ? 'Repeat: Crate' : 'Repeat: Off');
+    toast(msg);
+  }
+
   /* ============================================================
      Events
      ============================================================ */
@@ -876,6 +906,7 @@
     el.plinthSwitch.addEventListener('click', togglePlayback);
     el.railPrev.addEventListener('click', function () { stepRecord(-1); });
     el.railNext.addEventListener('click', function () { stepRecord(1); });
+    el.railRepeat.addEventListener('click', cycleRepeat);
 
     el.btnViewMode.addEventListener('click', function () {
       var rec = currentRecord();
@@ -1127,6 +1158,7 @@
       }
       else if (e.key === 'a' || e.key === 'A') { navigate('add'); }
       else if (e.key === 's' || e.key === 'S') { navigate('shelf'); }
+      else if (e.key === 'r' || e.key === 'R') { cycleRepeat(); }
     });
 
     var lastCols = columnsFor();
@@ -1185,6 +1217,7 @@
     el.btnImmersive = $('#btnImmersive');
     el.railPrev = $('#railPrev');
     el.railNext = $('#railNext');
+    el.railRepeat = $('#railRepeat');
     el.railProgress = $('#railProgress');
     el.railFill = $('#railFill');
     el.railTitle = $('#railTitle');
@@ -1217,6 +1250,9 @@
     var saved = lsGet(LS.current) || '';
     var hasSaved = state.records.some(function (r) { return r.id === saved; });
     state.currentId = hasSaved ? saved : (state.records[0] ? state.records[0].id : null);
+
+    var savedRepeat = lsGet(LS.repeat);
+    if (savedRepeat === 'all' || savedRepeat === 'one' || savedRepeat === 'off') state.repeat = savedRepeat;
 
     var initial = routeFromHash();
     if (!initial) {

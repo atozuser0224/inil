@@ -32,6 +32,7 @@
   <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M9 4v5H4M15 20v-5h5"/><path d="M4 9l6-6M20 15l-6 6"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v5"/><path d="M12 16.2v.1"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
 </svg>
 
 <div class="room" aria-hidden="true"><div class="room__lamp"></div><div class="room__grain"></div></div>
@@ -185,6 +186,10 @@
     <button type="button" class="rail__btn" id="railNext" aria-label="Next record">
       <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
     </button>
+    <button type="button" class="rail__btn rail__repeat" id="railRepeat" data-repeat="all" aria-label="Repeat mode: Crate" title="Repeat mode">
+      <svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>
+      <span class="rail__repeat-one" aria-hidden="true">1</span>
+    </button>
   </footer>
 
   <div class="immersive-hud">
@@ -248,7 +253,7 @@
       </section>
       <section class="about-card">
         <h2>Gestures &amp; Shortcuts</h2>
-        <p><strong>Space</strong> Play / Pause · <strong>← / →</strong> Previous / Next · <strong>I</strong> Focus mode · <strong>A</strong> Add link · <strong>S</strong> Crate</p>
+        <p><strong>Space</strong> Play / Pause · <strong>← / →</strong> Previous / Next · <strong>R</strong> Repeat · <strong>I</strong> Focus mode · <strong>A</strong> Add link · <strong>S</strong> Crate</p>
         <p>Drag along the vinyl grooves to scratch/scrub, or drag the tonearm to lift and drop the needle.</p>
       </section>
       <section class="about-card">
