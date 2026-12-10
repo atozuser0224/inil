@@ -1,5 +1,5 @@
 /**
- * INIL — Hyper-Realistic Analog Vinyl Turntable Controller
+ * INIL — iPad-First Analog Vinyl Turntable Controller
  */
 (function () {
   'use strict';
@@ -30,9 +30,9 @@
   };
 
   var LS = {
-    records: 'inil.collection.v4',
-    current: 'inil.current.v4',
-    onboarded: 'inil.onboarded.v4'
+    records: 'inil.collection.v5',
+    current: 'inil.current.v5',
+    onboarded: 'inil.onboarded.v5'
   };
   var ROUTES = ['onboarding', 'deck', 'add', 'shelf', 'about', 'immersive'];
   var DECK_ROUTES = ['deck', 'add', 'immersive'];
@@ -267,14 +267,14 @@
     updateArmGeometry();
 
     var stateName = playing ? 'playing' : ((state.started && rec) ? 'paused' : 'up');
-    var stateText = playing ? '재생 중' : ((state.started && rec) ? '일시정지' : '바늘 올림');
+    var stateText = playing ? 'SPINNING' : ((state.started && rec) ? 'PAUSED' : 'NEEDLE UP');
     setChip(stateText, stateName);
 
     var pInfo = rec ? Links.PROVIDERS[rec.mirrorVideoId ? 'youtube' : rec.provider] : null;
     if (rec) {
       applyArtNode(el.labelCoverArt, rec);
       el.labelCoverTitle.textContent = rec.title;
-      el.labelCoverNote.textContent = fallback ? '재생 불가 · 표지로 표시' : '';
+      el.labelCoverNote.textContent = fallback ? 'Embed blocked · Cover shown' : '';
       el.sourceBadge.textContent = rec.mirrorVideoId ? 'SPOTIFY · YOUTUBE' : (pInfo ? pInfo.label.toUpperCase() : 'LP');
       el.deckTitle.textContent = rec.title;
       el.deckMeta.textContent = metaLine(rec);
@@ -284,9 +284,9 @@
       el.sleeveFoot.textContent = rec.channel || (pInfo ? pInfo.label : '');
     } else {
       el.sourceBadge.textContent = 'NONE';
-      el.deckTitle.textContent = '올려진 판이 없어요';
-      el.deckMeta.textContent = '링크를 추가하면 LP 판이 턴테이블 위에 올라갑니다.';
-      el.railTitle.textContent = '올려진 판이 없어요';
+      el.deckTitle.textContent = 'No record on platter';
+      el.deckMeta.textContent = 'Add a music link to press your first vinyl.';
+      el.railTitle.textContent = 'No record on platter';
       el.sleeveCard.hidden = true;
     }
 
@@ -299,29 +299,29 @@
     el.btnViewMode.hidden = !(rec && (supportsVideoSurface(rec) || rec.provider === 'spotify' || rec.provider === 'soundcloud'));
     if (!el.btnViewMode.hidden) {
       if (supportsVideoSurface(rec)) {
-        el.btnViewMode.textContent = state.showVideoOverlay ? '레이블 커버 보기' : '영상 보기';
+        el.btnViewMode.textContent = state.showVideoOverlay ? 'Show Cover' : 'Show Video';
       } else {
-        el.btnViewMode.textContent = state.embedInteractive ? '레이블 커버 보기' : '위젯 열기';
+        el.btnViewMode.textContent = state.embedInteractive ? 'Show Cover' : 'Player Widget';
       }
     }
 
     el.btnMirror.hidden = !(rec && (rec.provider === 'spotify' || rec.provider === 'apple'));
     if (!el.btnMirror.hidden) {
-      el.btnMirror.textContent = rec.mirrorVideoId ? 'YouTube 변경' : 'YouTube 연결';
+      el.btnMirror.textContent = rec.mirrorVideoId ? 'Change YouTube' : 'Link YouTube';
     }
 
     el.deckNote.classList.toggle('is-error', fallback);
     if (!rec) {
-      el.deckNote.textContent = '오른쪽 위 + 버튼을 눌러 첫 LP 판을 만들어보세요.';
+      el.deckNote.textContent = 'Tap + above to add your first record.';
     } else if (fallback) {
-      el.deckNote.textContent = '이 링크는 임베드 재생이 제한되었어요. 다른 링크나 YouTube 연결을 사용해보세요.';
+      el.deckNote.textContent = 'Embedding is restricted for this source. Try another link or attach a YouTube mirror.';
     } else if (playing) {
-      el.deckNote.textContent = '바늘을 올리거나 판을 터치하면 멈춥니다.';
+      el.deckNote.textContent = 'Lift the needle or tap the label to pause.';
     } else {
-      el.deckNote.textContent = '바늘을 내리거나 판을 누르면 33⅓ RPM으로 돌아갑니다.';
+      el.deckNote.textContent = 'Drop the needle or tap the record to spin at 33⅓ RPM.';
     }
 
-    el.btnPlay.textContent = !rec ? '판 만들기' : (fallback ? '다시 시도' : (playing ? '일시정지' : '재생'));
+    el.btnPlay.textContent = !rec ? 'Add Record' : (fallback ? 'Retry' : (playing ? 'Pause' : 'Play'));
     el.railPrev.disabled = state.records.length <= 1;
     el.railNext.disabled = state.records.length <= 1;
     el.btnImmersive.disabled = !rec;
@@ -500,7 +500,7 @@
     }
     renderShelf();
     renderDeck();
-    toast('판을 선반에서 내렸어요.');
+    toast('Removed from crate.');
   }
 
   function stepRecord(delta) {
@@ -515,7 +515,7 @@
   }
 
   /* ============================================================
-     LP Platter Inertia & Strobe Physics (Always Runs)
+     LP Platter Inertia & Strobe Physics
      ============================================================ */
   function startPhysicsLoop() {
     function tick(now) {
@@ -602,16 +602,16 @@
     var html = '';
 
     if (st.status === 'empty') {
-      html = '<p class="t-body" style="font-size:12.5px;color:var(--text-dim)">YouTube, Spotify, SoundCloud, Apple Music, Vimeo, .mp3 주소를 지원합니다.</p>';
+      html = '<p class="t-body" style="font-size:12.5px;color:var(--text-dim)">Supports YouTube, Spotify, SoundCloud, Apple Music, Vimeo, and .mp3 URLs.</p>';
     } else if (st.status === 'loading') {
-      html = '<p class="t-mono" style="color:var(--brass)">앨범 커버와 곡 정보를 가져오는 중…</p>';
+      html = '<p class="t-mono" style="color:var(--brass)">Fetching artwork &amp; track info…</p>';
     } else if (st.status === 'error') {
-      html = '<div class="add-error"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>인식할 수 있는 음악 링크가 아니에요.</span></div>';
+      html = '<div class="add-error"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Unrecognized music URL. Please check the link.</span></div>';
     } else if (st.status === 'preview') {
       if (st.parsedList.length > 1) {
         html = '<div class="add-preview"><div class="add-preview__text">' +
-          '<span class="add-preview__title">' + st.parsedList.length + '장의 판을 한 번에 만듭니다</span>' +
-          '<span class="add-preview__meta">추가 후 첫 번째 판이 플래터에 올라갑니다.</span></div></div>';
+          '<span class="add-preview__title">Pressing ' + st.parsedList.length + ' records</span>' +
+          '<span class="add-preview__meta">The first record will drop onto the platter.</span></div></div>';
       } else {
         var p = st.parsedList[0];
         var m = st.meta || {};
@@ -698,7 +698,7 @@
     var rect = mini ? mini.getBoundingClientRect() : null;
     setCurrent(firstRec.id);
     navigate('deck');
-    toast(created.length > 1 ? created.length + '장의 판을 선반에 올렸어요.' : '판을 플래터에 올렸어요.');
+    toast(created.length > 1 ? 'Added ' + created.length + ' records.' : 'Record placed on platter.');
     flyToPlatter(rect, firstRec, function () { playDeck(); });
   }
 
@@ -716,8 +716,8 @@
         canonicalUrl: url,
         audioUrl: url,
         artworkUrl: '',
-        title: cleanName || '로컬 음원',
-        channel: '로컬 파일',
+        title: cleanName || 'Local Audio',
+        channel: 'Local File',
         duration: '',
         ephemeral: true,
         addedAt: Date.now() + idx
@@ -728,7 +728,7 @@
     if (first) {
       setCurrent(first.id);
       navigate('deck');
-      toast('로컬 음원을 판으로 올렸어요.');
+      toast('Local audio record loaded.');
       playDeck();
     }
   }
@@ -762,7 +762,7 @@
           '<span class="jacket__title">' + esc(rec.title) + '</span>' +
           '<span class="jacket__meta">' + esc(metaLine(rec)) + '</span>' +
         '</button>' +
-        '<button type="button" class="jacket__del" data-del="' + esc(rec.id) + '" aria-label="삭제">' +
+        '<button type="button" class="jacket__del" data-del="' + esc(rec.id) + '" aria-label="Delete">' +
           '<svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>' +
         '</button>' +
       '</article>';
@@ -770,7 +770,7 @@
 
   function renderShelf() {
     var recs = state.records;
-    el.shelfCount.textContent = recs.length + '장의 판';
+    el.shelfCount.textContent = recs.length + (recs.length === 1 ? ' record' : ' records');
     el.shelfEmpty.hidden = recs.length > 0;
     el.shelfRows.innerHTML = '';
 
@@ -794,7 +794,7 @@
         var btn = el.shelfRows.querySelector('[data-del="' + state.deleteAsk.id + '"]');
         if (btn) {
           btn.classList.add('is-confirm');
-          btn.textContent = '삭제?';
+          btn.textContent = 'Delete?';
         }
       }
     }
@@ -837,9 +837,9 @@
   }
 
   function renderAbout() {
-    el.aboutCount.textContent = '현재 ' + state.records.length + '장';
+    el.aboutCount.textContent = state.records.length + (state.records.length === 1 ? ' record' : ' records');
     if (!state.resetAsk) {
-      el.resetBtn.textContent = '선반 초기화';
+      el.resetBtn.textContent = 'Reset Crate';
       el.resetBtn.classList.remove('is-confirm');
     }
   }
@@ -854,7 +854,7 @@
   }
 
   /* ============================================================
-     Events (Vinyl Scratch, Tonearm Drag, Seek Rail, Shortcuts)
+     Events
      ============================================================ */
   function bindEvents() {
     var onLoc = function () {
@@ -891,25 +891,25 @@
     el.btnMirror.addEventListener('click', function () {
       var rec = currentRecord();
       if (!rec) return;
-      var url = prompt('풀트랙 재생용 YouTube 링크를 붙여넣으세요 (비우면 해제):', rec.mirrorVideoId ? 'https://youtu.be/' + rec.mirrorVideoId : '');
+      var url = prompt('Paste a YouTube link for full-track playback (leave empty to unlink):', rec.mirrorVideoId ? 'https://youtu.be/' + rec.mirrorVideoId : '');
       if (url === null) return;
       if (!url.trim()) {
         updateRecord(rec.id, { mirrorVideoId: '' });
         mountedRecKey = '';
         syncPlayer();
-        toast('YouTube 연결을 해제했어요.');
+        toast('YouTube mirror unlinked.');
         return;
       }
       var parsed = Links.parseLink(url);
       if (!parsed || parsed.provider !== 'youtube') {
-        toast('유효한 YouTube 링크가 아니에요.', 'error');
+        toast('Invalid YouTube URL.', 'error');
         return;
       }
       updateRecord(rec.id, { mirrorVideoId: parsed.videoId });
       mountedRecKey = '';
       syncPlayer();
       playDeck();
-      toast('YouTube 풀트랙으로 연결했어요.');
+      toast('Linked YouTube source.');
     });
 
     el.railProgress.addEventListener('click', function (e) {
@@ -922,7 +922,6 @@
       updateRail();
     });
 
-    // Center Label Tap / Double-tap
     var lastTap = 0;
     var tapTimer = 0;
     el.labelHit.addEventListener('click', function () {
@@ -939,7 +938,6 @@
       tapTimer = setTimeout(function () { togglePlayback(); }, 190);
     });
 
-    // Vinyl Disc Circular Scratch Scrubbing
     var scratch = null;
     el.disc.addEventListener('pointerdown', function (e) {
       if (e.button !== undefined && e.button !== 0) return;
@@ -984,7 +982,6 @@
     el.disc.addEventListener('pointerup', endScratch);
     el.disc.addEventListener('pointercancel', endScratch);
 
-    // Tonearm Drag
     var armDrag = null;
     el.tonearm.addEventListener('pointerdown', function (e) {
       if (e.button !== undefined && e.button !== 0) return;
@@ -1014,7 +1011,6 @@
     el.tonearm.addEventListener('pointerup', endArmDrag);
     el.tonearm.addEventListener('pointercancel', endArmDrag);
 
-    // Add Sheet
     el.linkInput.addEventListener('input', function () {
       clearTimeout(el.inputTimer);
       var val = el.linkInput.value;
@@ -1025,7 +1021,7 @@
         navigator.clipboard.readText().then(function (t) {
           el.linkInput.value = t;
           evaluateAddInput(t);
-        }).catch(function () { toast('클립보드 권한을 확인해 주세요.', 'error'); });
+        }).catch(function () { toast('Clipboard access denied.', 'error'); });
       }
     });
     el.createBtn.addEventListener('click', createPlatesFromAdd);
@@ -1034,7 +1030,6 @@
       el.audioFileInput.value = '';
     });
 
-    // Shelf
     el.shelfRows.addEventListener('click', function (e) {
       var del = e.target.closest('[data-del]');
       if (del) {
@@ -1065,17 +1060,16 @@
       setCurrent(state.records[0].id);
       renderShelf();
       renderDeck();
-      toast('기본 판 3장을 복원했어요.');
+      toast('Starter crate restored.');
     });
 
-    // About Backup / Reset
     el.exportBtn.addEventListener('click', function () {
       var blob = new Blob([JSON.stringify(state.records, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'inil-records-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = 'inil-crate-' + new Date().toISOString().slice(0, 10) + '.json';
       a.click();
-      toast('선반 JSON을 내보냈어요.');
+      toast('Exported crate JSON.');
     });
     el.importFile.addEventListener('change', function () {
       var file = el.importFile.files && el.importFile.files[0];
@@ -1091,9 +1085,9 @@
           setCurrent(valid[0] ? valid[0].id : null);
           renderAbout();
           renderDeck();
-          toast(valid.length + '장의 판을 가져왔어요.');
+          toast('Imported ' + valid.length + ' records.');
         } catch (err) {
-          toast('올바른 JSON 파일이 아니에요.', 'error');
+          toast('Invalid JSON file.', 'error');
         }
       };
       reader.readAsText(file);
@@ -1102,7 +1096,7 @@
     el.resetBtn.addEventListener('click', function () {
       if (!state.resetAsk) {
         state.resetAsk = true;
-        el.resetBtn.textContent = '한 번 더 누르면 초기화';
+        el.resetBtn.textContent = 'Confirm Reset';
         el.resetBtn.classList.add('is-confirm');
         setTimeout(function () { state.resetAsk = false; if (state.route === 'about') renderAbout(); }, 3500);
         return;
@@ -1113,10 +1107,9 @@
       setCurrent(null);
       renderAbout();
       renderDeck();
-      toast('선반을 초기화했어요.');
+      toast('Crate cleared.');
     });
 
-    // Keyboard Shortcuts
     document.addEventListener('keydown', function (e) {
       var tag = (e.target && e.target.tagName) || '';
       var typing = tag === 'INPUT' || tag === 'TEXTAREA';

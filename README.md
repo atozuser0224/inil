@@ -1,23 +1,17 @@
-# INIL — 멀티링크 아날로그 LP 턴테이블
+# INIL — Analog Vinyl Deck
 
-> **링크 한 줄, 판 한 장.**  
-> 유튜브, 스포티파이, 사운드클라우드, 애플 뮤직, 비메오, 음원 링크를 아날로그 LP 턴테이블 위의 레코드판으로 올려 감상하는 웹 앱입니다.
+> **One link, one spinning record.**  
+> Turn YouTube, Spotify, SoundCloud, Apple Music, Vimeo, and audio links into a tactile 33⅓ RPM vinyl record on iPad and desktop.
 
-## 주요 특징
+## Features
 
-- **현실적인 아날로그 턴테이블 & LP 디테일**
-  - 오일드 월넛 플린스, 코너 45-RPM 황동 어댑터 퍽, 스트로보 타겟 램프 및 스타트/스톱 스위치
-  - 알루미늄 플라터 스트로보 림 도트, 트랙 밴드와 런아웃 데드왁스(Deadwax)가 구분된 12인치 바이닐 음반
-  - S자형 메탈릭 톤암, 카운터웨이트, 헤드셸, 카트리지, 3단계 큐잉 및 진행률 기반 인워드 트래킹
-  - `33⅓ RPM` 관성 가속/감속 물리 및 바이닐 홈 원형 스크래치 탐색
-- **멀티 소스 링크 지원**
-  - **Spotify**: `oEmbed` 앨범 커버/제목 자동 추출 + Spotify Embed IFrame API 연동 (+ 선택형 YouTube 풀트랙 연결)
-  - **YouTube / YT Music**: LP 중앙 레이블 안에서 원형 영상 재생 및 커버 전환
-  - **SoundCloud / Apple Music / Vimeo / 직접 음원(.mp3, .m4a, .wav, .ogg, .flac) / 로컬 파일** 지원
+- **iPad-First Analog Turntable**: Walnut plinth, 45-RPM brass adapter puck, strobe rim dots, 12-inch LP track bands, S-shaped gimbal tonearm with 3-stage cueing, and circular vinyl scratch scrubbing.
+- **Multi-Source Playback**: YouTube / YT Music, Spotify Embed IFrame API (+ optional YouTube mirror), SoundCloud Widget API, Apple Music, Vimeo, direct audio URLs, and local audio files.
+- **Flat Matte Hardware UI**: Zero button gradients, paired `Space Grotesk` + `DM Sans` + `IBM Plex Mono` typography, and `unslop-ui` verified clean.
 
-## 로컬 실행
+## Local Development
 
 ```bash
 node serve.mjs
-# → http://127.0.0.1:5182/
+# -> http://127.0.0.1:5182/
 ```

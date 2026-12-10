@@ -1,5 +1,5 @@
 /* INIL — Offline App Shell Service Worker */
-const VERSION = 'inil-v1';
+const VERSION = 'inil-v2';
 const SHELL = [
   './',
   './index.html',

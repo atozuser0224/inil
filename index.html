@@ -1,24 +1,22 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0E0C0B">
+<meta name="theme-color" content="#0D0C0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="INIL">
-<meta name="description" content="INIL — 링크 한 줄, 판 한 장. 유튜브·스포티파이·사운드클라우드·애플 뮤직 링크를 아날로그 LP 턴테이블 위에서 돌립니다.">
-<title>INIL — 링크 한 줄, 판 한 장</title>
+<meta name="description" content="INIL — One link, one spinning vinyl record. Built for iPad and desktop.">
+<title>INIL — Analog Vinyl Deck</title>
 <link rel="icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles/main.css">
 </head>
 <body data-route="deck">
@@ -42,12 +40,12 @@
 <!-- ============ S1 Onboarding ============ -->
 <section class="screen screen--onboarding" id="scr-onboarding" aria-labelledby="onboardingTitle" hidden>
   <div class="onboarding__inner">
-    <p class="t-label onboarding__kicker">INIL · 33⅓ RPM TURNTABLE</p>
-    <h1 class="t-display" id="onboardingTitle">링크 한 줄,<br>판 한 장.</h1>
-    <p class="t-body onboarding__sub">유튜브, 스포티파이, 사운드클라우드, 애플 뮤직 링크를 붙여넣으면 아날로그 턴테이블 위의 LP 판으로 돌아갑니다.</p>
+    <p class="t-label onboarding__kicker">INIL · 33⅓ RPM DECK</p>
+    <h1 class="t-display" id="onboardingTitle">One link,<br>one spinning record.</h1>
+    <p class="t-body onboarding__sub">Paste a YouTube, Spotify, SoundCloud, or Apple Music link to press it onto the turntable.</p>
     <div class="onboarding__actions">
-      <a class="btn btn--primary" href="#/add">링크 붙여넣기</a>
-      <a class="btn btn--ghost" href="#/deck">둘러보기</a>
+      <a class="btn btn--primary" href="#/add">Paste Link</a>
+      <a class="btn btn--ghost" href="#/deck">Open Deck</a>
     </div>
   </div>
   <div class="onboarding__stage" aria-hidden="true">
@@ -56,23 +54,22 @@
 </section>
 
 <!-- ============ S2 Deck (+ S5 Immersive) ============ -->
-<section class="screen screen--deck" id="scr-deck" aria-label="턴테이블" hidden>
+<section class="screen screen--deck" id="scr-deck" aria-label="Turntable" hidden>
   <header class="topbar">
     <div class="wordmark">
       <span class="wordmark__brand">INIL</span>
-      <span class="wordmark__tag">링크 한 줄, 판 한 장</span>
+      <span class="wordmark__tag">33⅓ RPM TURNTABLE</span>
     </div>
     <div class="topbar__chips">
-      <span class="chip">33⅓ RPM</span>
       <span class="chip chip--state" id="chipState" data-state="up">
-        <span class="chip__dot" aria-hidden="true"></span><span id="chipStateText">바늘 올림</span>
+        <span class="chip__dot" aria-hidden="true"></span><span id="chipStateText">NEEDLE UP</span>
       </span>
     </div>
     <div class="topbar__actions">
-      <button type="button" class="corner" id="btnAdd" aria-label="판 추가하기">
+      <button type="button" class="corner" id="btnAdd" aria-label="Add record">
         <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
       </button>
-      <button type="button" class="corner" id="btnShelf" aria-label="선반 열기">
+      <button type="button" class="corner" id="btnShelf" aria-label="Open crate">
         <svg class="icon" aria-hidden="true"><use href="#i-stack"/></svg>
       </button>
     </div>
@@ -80,35 +77,27 @@
 
   <main class="deck-main">
     <div class="stage">
-      <!-- Realistic Walnut & Anodized Aluminum Turntable Plinth -->
       <div class="turntable-plinth" id="turntablePlinth">
-        <!-- Corner Brass 45-RPM Adapter Puck (Hardware Detail) -->
         <div class="plinth-adapter" aria-hidden="true"></div>
-        <!-- Power / Strobe Target Housing -->
         <div class="strobe-tower" aria-hidden="true">
           <span class="strobe-tower__lens"></span>
         </div>
-        <!-- Tactile Start/Stop Switch -->
-        <button type="button" class="plinth-switch" id="plinthSwitch" aria-label="턴테이블 스타트/스톱 스위치">
+        <button type="button" class="plinth-switch" id="plinthSwitch" aria-label="Start or stop platter">
           <span class="plinth-switch__cap"></span>
         </button>
 
         <div class="stage__inner">
-          <!-- Heavy Machined Aluminum Platter with Strobe Rim -->
           <div class="platter" id="platter">
             <div class="platter__strobe" id="platterStrobe" aria-hidden="true"></div>
 
-            <!-- Pressed 12-inch Vinyl LP Disc -->
             <div class="disc" id="disc">
               <div class="disc__bands" aria-hidden="true"></div>
               <div class="disc__grooves" aria-hidden="true"></div>
               <div class="disc__deadwax" aria-hidden="true"></div>
             </div>
 
-            <!-- Optical V-Shaped Specular Room Lamp Reflection (Fixed to Light Source) -->
             <div class="sheen" id="sheen" aria-hidden="true"></div>
 
-            <!-- Center Printed Paper Label / Live Circular Video -->
             <div class="label is-empty" id="label">
               <div class="label__paper" aria-hidden="true"></div>
               <div class="label__player" id="labelPlayer"></div>
@@ -121,17 +110,15 @@
                 </span>
               </div>
               <div class="label__empty" aria-hidden="true"><span>NO LP</span></div>
-              <button type="button" class="label__hit" id="labelHit" aria-label="판 중앙. 재생하거나 일시정지합니다."></button>
+              <button type="button" class="label__hit" id="labelHit" aria-label="Center label. Tap to play or pause."></button>
               <div class="label__spindle" aria-hidden="true"></div>
               <div class="label__ring" aria-hidden="true"></div>
             </div>
           </div>
 
-          <!-- Tonearm Rest Post -->
           <div class="armrest" aria-hidden="true"></div>
 
-          <!-- Articulated S-Shaped Gimbal Tonearm -->
-          <div class="tonearm" id="tonearm" role="button" tabindex="0" aria-label="톤암. 위아래로 드래그하거나 탭해서 바늘을 내리거나 올립니다.">
+          <div class="tonearm" id="tonearm" role="button" tabindex="0" aria-label="Tonearm. Drag or tap to drop or lift needle.">
             <div class="tonearm__base" aria-hidden="true">
               <span class="tonearm__dial"></span>
             </div>
@@ -146,7 +133,6 @@
                     <stop offset="100%" stop-color="#3F3424"/>
                   </linearGradient>
                 </defs>
-                <!-- S-shaped precision tubular wand -->
                 <path d="M 40 16 L 40 92 C 40 132 54 152 50 188 C 47 212 36 226 30 238"
                       fill="none" stroke="url(#armMetal)" stroke-width="6.5" stroke-linecap="round"/>
               </svg>
@@ -161,12 +147,11 @@
       </div>
     </div>
 
-    <aside class="sleeve-panel" aria-label="지금 올려진 판 정보">
+    <aside class="sleeve-panel" aria-label="Now spinning">
       <p class="t-label sleeve-panel__eyebrow" id="sourceBadge">NONE</p>
-      <h1 class="sleeve-panel__title" id="deckTitle">올려진 판이 없어요</h1>
-      <p class="sleeve-panel__meta" id="deckMeta">링크를 추가하면 LP 판이 턴테이블 위에 올라갑니다.</p>
+      <h1 class="sleeve-panel__title" id="deckTitle">No record on platter</h1>
+      <p class="sleeve-panel__meta" id="deckMeta">Add a music link to press your first vinyl.</p>
 
-      <!-- Cardboard LP Jacket Sleeve -->
       <div class="sleeve-card" id="sleeveCard" hidden aria-hidden="true">
         <div class="sleeve-card__ringwear" aria-hidden="true"></div>
         <div class="sleeve-card__spine" aria-hidden="true"></div>
@@ -174,30 +159,30 @@
         <span class="sleeve-card__foot" id="sleeveFoot"></span>
       </div>
 
-      <p class="sleeve-panel__note" id="deckNote">바늘을 내리거나 판을 누르면 33⅓ RPM으로 돌아갑니다.</p>
+      <p class="sleeve-panel__note" id="deckNote">Drop the needle or tap the record to play.</p>
 
       <div class="sleeve-panel__actions">
-        <button type="button" class="btn btn--primary btn--sm" id="btnPlay">재생</button>
-        <button type="button" class="btn btn--ghost btn--sm" id="btnPanelShelf">선반</button>
-        <button type="button" class="btn btn--ghost btn--sm" id="btnImmersive">집중 모드</button>
-        <button type="button" class="btn btn--ghost btn--sm" id="btnViewMode" hidden>커버 보기</button>
-        <button type="button" class="btn btn--ghost btn--sm" id="btnMirror" hidden>YouTube 연결</button>
+        <button type="button" class="btn btn--primary btn--sm" id="btnPlay">Play</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="btnPanelShelf">Crate</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="btnImmersive">Focus</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="btnViewMode" hidden>Show Cover</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="btnMirror" hidden>Link YouTube</button>
       </div>
     </aside>
   </main>
 
   <footer class="rail">
-    <button type="button" class="rail__btn" id="railPrev" aria-label="이전 판">
+    <button type="button" class="rail__btn" id="railPrev" aria-label="Previous record">
       <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
     </button>
     <div class="rail__now">
-      <div class="rail__line" id="railProgress" role="slider" tabindex="0" aria-label="재생 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="railFill"></span></div>
+      <div class="rail__line" id="railProgress" role="slider" tabindex="0" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="railFill"></span></div>
       <div class="rail__row">
-        <span class="rail__title" id="railTitle">올려진 판이 없어요</span>
+        <span class="rail__title" id="railTitle">No record on platter</span>
         <span class="rail__time" id="railTime">0:00 / --:--</span>
       </div>
     </div>
-    <button type="button" class="rail__btn" id="railNext" aria-label="다음 판">
+    <button type="button" class="rail__btn" id="railNext" aria-label="Next record">
       <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
     </button>
   </footer>
@@ -205,10 +190,10 @@
   <div class="immersive-hud">
     <div class="immersive-hud__top">
       <span class="chip chip--state" id="immChip" data-state="up">
-        <span class="chip__dot" aria-hidden="true"></span><span id="immChipText">바늘 올림</span>
+        <span class="chip__dot" aria-hidden="true"></span><span id="immChipText">NEEDLE UP</span>
       </span>
     </div>
-    <button type="button" class="immersive-hud__exit" id="immExit" aria-label="집중 모드 나가기">
+    <button type="button" class="immersive-hud__exit" id="immExit" aria-label="Exit focus mode">
       <svg class="icon" aria-hidden="true"><use href="#i-collapse"/></svg>
     </button>
   </div>
@@ -217,15 +202,15 @@
 <!-- ============ S4 Shelf ============ -->
 <section class="screen screen--shelf" id="scr-shelf" hidden aria-labelledby="shelfTitle">
   <header class="pagebar">
-    <a class="corner corner--ghost" id="shelfBack" href="#/deck" aria-label="턴테이블로 돌아가기">
+    <a class="corner corner--ghost" id="shelfBack" href="#/deck" aria-label="Back to turntable">
       <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
     </a>
     <div class="pagebar__titles">
-      <h1 class="t-h1" id="shelfTitle">레코드 선반</h1>
-      <p class="pagebar__count" id="shelfCount">0장의 판</p>
+      <h1 class="t-h1" id="shelfTitle">Crate</h1>
+      <p class="pagebar__count" id="shelfCount">0 records</p>
     </div>
     <div class="pagebar__actions">
-      <a class="corner" id="shelfAdd" href="#/add" aria-label="판 추가하기">
+      <a class="corner" id="shelfAdd" href="#/add" aria-label="Add record">
         <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
       </a>
     </div>
@@ -233,12 +218,12 @@
   <div class="shelf-scroll">
     <div class="shelf-rows" id="shelfRows"></div>
     <div class="shelf-empty" id="shelfEmpty" hidden>
-      <p class="t-body">선반이 비어 있어요. 링크를 추가하면 LP 판이 꽂힙니다.</p>
-      <a class="btn btn--primary" href="#/add">판 만들기</a>
-      <button type="button" class="btn btn--ghost btn--sm" id="shelfRestore">기본 판 복원</button>
+      <p class="t-body">Your crate is empty. Add a music link to press a record.</p>
+      <a class="btn btn--primary" href="#/add">Press Record</a>
+      <button type="button" class="btn btn--ghost btn--sm" id="shelfRestore">Restore Starter Crate</button>
     </div>
     <div class="shelf-foot">
-      <a class="linkbtn" href="#/about">INIL 안내 · 백업 · 지원 링크</a>
+      <a class="linkbtn" href="#/about">About · Backup · Supported Links</a>
     </div>
   </div>
 </section>
@@ -246,35 +231,35 @@
 <!-- ============ S6 About ============ -->
 <section class="screen screen--about" id="scr-about" hidden aria-labelledby="aboutTitle">
   <header class="pagebar">
-    <a class="corner corner--ghost" id="aboutBack" href="#/shelf" aria-label="선반으로 돌아가기">
+    <a class="corner corner--ghost" id="aboutBack" href="#/shelf" aria-label="Back to crate">
       <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
     </a>
     <div class="pagebar__titles">
       <p class="t-label">INIL · TURNTABLE</p>
-      <h1 class="t-h1" id="aboutTitle">안내</h1>
+      <h1 class="t-h1" id="aboutTitle">About</h1>
     </div>
   </header>
   <div class="about-scroll">
     <div class="about-wrap">
       <section class="about-card">
-        <h2>지원 링크 및 재생 방식</h2>
-        <p><strong>Spotify</strong>, <strong>YouTube / YT Music</strong>, <strong>SoundCloud</strong>, <strong>Apple Music</strong>, <strong>Vimeo</strong>, 직접 음원(<code>.mp3/.m4a/.wav</code>) 링크를 넣으면 LP 판으로 만들어 턴테이블 위에서 재생합니다.</p>
-        <p>스포티파이 링크는 브라우저 로그인 시 풀트랙, 미로그인 시 30초 미리듣기가 재생되며 필요 시 YouTube 대체 링크를 연결해 풀트랙으로 들을 수 있습니다.</p>
+        <h2>Supported Links</h2>
+        <p>Supports <strong>Spotify</strong>, <strong>YouTube / YT Music</strong>, <strong>SoundCloud</strong>, <strong>Apple Music</strong>, <strong>Vimeo</strong>, direct audio URLs (<code>.mp3/.m4a/.wav</code>), and local audio files.</p>
+        <p>Spotify embeds play full tracks when signed into Spotify in your browser, or 30-second previews otherwise. You can attach a YouTube mirror link for full playback anytime.</p>
       </section>
       <section class="about-card">
-        <h2>조작 방법</h2>
-        <p><strong>Space</strong> 바늘 올림/내림 · <strong>← / →</strong> 이전/다음 판 · <strong>I</strong> 집중 모드 · <strong>A</strong> 링크 추가 · <strong>S</strong> 선반 열기</p>
-        <p>검은 바이닐 홈을 원형 드래그해 스크래치·탐색하거나 톤암을 위아래로 드래그해 바늘을 직접 내릴 수 있습니다.</p>
+        <h2>Gestures &amp; Shortcuts</h2>
+        <p><strong>Space</strong> Play / Pause · <strong>← / →</strong> Previous / Next · <strong>I</strong> Focus mode · <strong>A</strong> Add link · <strong>S</strong> Crate</p>
+        <p>Drag along the vinyl grooves to scratch/scrub, or drag the tonearm to lift and drop the needle.</p>
       </section>
       <section class="about-card">
-        <h2>보관 및 백업</h2>
-        <p>선반 컬렉션은 이 브라우저의 <code>localStorage</code>에만 저장됩니다.</p>
+        <h2>Storage &amp; Backup</h2>
+        <p>Your crate is stored locally in this browser's <code>localStorage</code>. Export or import JSON anytime.</p>
         <div class="about-actions">
-          <button type="button" class="btn btn--ghost btn--sm" id="exportBtn">JSON 내보내기</button>
-          <label class="btn btn--ghost btn--sm" for="importFile" style="cursor:pointer">JSON 가져오기</label>
+          <button type="button" class="btn btn--ghost btn--sm" id="exportBtn">Export JSON</button>
+          <label class="btn btn--ghost btn--sm" for="importFile" style="cursor:pointer">Import JSON</label>
           <input type="file" id="importFile" accept=".json,application/json" hidden>
-          <button type="button" class="btn btn--ghost btn--sm about-danger" id="resetBtn">선반 초기화</button>
-          <span class="t-mono" id="aboutCount">현재 0장</span>
+          <button type="button" class="btn btn--ghost btn--sm about-danger" id="resetBtn">Reset Crate</button>
+          <span class="t-mono" id="aboutCount">0 records</span>
         </div>
       </section>
     </div>
@@ -288,27 +273,27 @@
     <header class="add-sheet__head">
       <div>
         <p class="t-label">PRESS NEW VINYL</p>
-        <h1 class="t-h1" id="addTitle">판 만들기</h1>
+        <h1 class="t-h1" id="addTitle">Add Record</h1>
       </div>
-      <button type="button" class="corner corner--ghost" id="addClose" aria-label="닫기">
+      <button type="button" class="corner corner--ghost" id="addClose" aria-label="Close">
         <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
     </header>
-    <p class="add-sheet__sub">유튜브, 스포티파이, 사운드클라우드, 애플 뮤직 링크를 붙여넣으세요.</p>
+    <p class="add-sheet__sub">Paste a YouTube, Spotify, SoundCloud, Apple Music, or audio link.</p>
     <div class="field">
-      <textarea id="linkInput" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://open.spotify.com/track/... 또는 https://youtu.be/..." aria-label="음악 링크"></textarea>
-      <button type="button" class="btn btn--ghost btn--sm" id="pasteBtn">붙여넣기</button>
+      <textarea id="linkInput" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://open.spotify.com/track/... or https://youtu.be/..." aria-label="Music link"></textarea>
+      <button type="button" class="btn btn--ghost btn--sm" id="pasteBtn">Paste</button>
     </div>
     <div class="add-tools">
       <label class="btn btn--ghost btn--sm" for="audioFileInput" style="cursor:pointer">
         <svg class="icon" style="width:15px;height:15px" aria-hidden="true"><use href="#i-upload"/></svg>
-        로컬 음원 파일 (.mp3/.wav)
+        Local Audio (.mp3/.wav)
       </label>
       <input type="file" id="audioFileInput" accept="audio/*" multiple hidden>
     </div>
     <div class="add-state" id="addState" aria-live="polite"></div>
     <div class="add-sheet__actions">
-      <button type="button" class="btn btn--primary" id="createBtn" disabled>판 올리고 재생하기</button>
+      <button type="button" class="btn btn--primary" id="createBtn" disabled>Press &amp; Play</button>
     </div>
   </section>
 </div>

@@ -1,7 +1,7 @@
 {
-  "name": "INIL — 멀티링크 바이닐 턴테이블",
+  "name": "INIL — Analog Vinyl Deck",
   "short_name": "INIL",
-  "description": "유튜브, 스포티파이, 사운드클라우드, 애플 뮤직 링크 한 줄을 아날로그 턴테이블 위의 LP 판으로.",
+  "description": "One link, one spinning vinyl record. Built for iPad and desktop.",
   "start_url": "./#/deck",
   "scope": "./",
   "display": "standalone",
